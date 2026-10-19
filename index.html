@@ -96,9 +96,7 @@
                 <h2>Install Tweaks Tool</h2>
 
                 <p class="description">
-                    Your all-in-one toolkit for Windows software,
-                    performance optimization, useful system tweaks,
-                    and a cleaner Windows experience.
+                    ITT (Install Tweaks Tool) included most Windows 10/11 Software and Tweaks
                 </p>
 
                 <div class="features" aria-label="ITT features">
@@ -115,7 +113,9 @@
                 <div class="command-section">
 
                     <div class="command-box">
-                        <code id="install-command">irm bit.ly/itt-co | iex</code>
+                        <code id="install-command">
+                            irm https://raw.githubusercontent.com/emadadeldev/ittea/main/itt.ps1 | iex
+                        </code>
 
                         <button class="copy-button" id="copy-button" type="button" aria-label="Copy PowerShell command">
                             <i class="fa-regular fa-copy" aria-hidden="true"></i>
@@ -158,7 +158,7 @@
 
                 copyButton.innerHTML =
                     '<i class="fa-solid fa-check" aria-hidden="true"></i>' +
-                    '<span class="copy-text">Copied!</span>';
+                    '<span class="copy-text">Copied</span>';
 
                 window.setTimeout(() => {
                     copyButton.innerHTML =

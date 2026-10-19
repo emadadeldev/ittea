@@ -243,7 +243,6 @@ button {
     margin-bottom: 11px;
     color: var(--text);
     font-size: 13px;
-    font-weight: 700;
 }
 
 .command-label i {
@@ -255,22 +254,24 @@ button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     width: 100%;
     min-width: 0;
-    padding: 17px;
+    padding: 14px;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--surface);
+    box-sizing: border-box;
 }
 
 .command-box code {
+    flex: 1;
     min-width: 0;
     overflow-x: auto;
+    white-space: nowrap;
     color: var(--blue-light);
     font-family: Consolas, "Cascadia Code", monospace;
-    font-size: clamp(11px, 1.1vw, 14px);
-    white-space: nowrap;
+    font-size: clamp(9px, 0.75vw, 8px);
     scrollbar-width: thin;
 }
 
