@@ -1,25 +1,37 @@
-# Console Color
-$Host.UI.RawUI.BackgroundColor = 'Black'
-# Console Title
-$Host.UI.RawUI.WindowTitle = "Install Twaeks Tool"
+# ================================
+#region Elevate first (avoids loading the splash and checking updates twice)
+# ================================
+$isAdmin = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
 
-# Clear Consle
+if (-not $isAdmin) {
+    $psArgs = if ($PSCommandPath) {
+        "-ExecutionPolicy Bypass -NoProfile -File `"$PSCommandPath`""
+    } else {
+        "-ExecutionPolicy Bypass -NoProfile -Command `"$($MyInvocation.MyCommand.Definition)`""
+    }
+    Start-Process -FilePath "PowerShell" -ArgumentList $psArgs -Verb RunAs
+    exit
+}
+# ================================
+#endregion Elevate
+# ================================
+
+# Console appearance
+$Host.UI.RawUI.BackgroundColor = 'Black'
+$Host.UI.RawUI.WindowTitle     = "Install Twaeks Tool"
 Clear-Host
 
+# Load assemblies
+Add-Type -AssemblyName 'System.Windows.Forms', 'PresentationFramework', 'PresentationCore', 'WindowsBase', 'System.Net.Http'
 
-# Load DLLs
-Add-Type -AssemblyName 'System.Windows.Forms', 'PresentationFramework', 'PresentationCore', 'WindowsBase','System.Net.Http'
-
-# Init Splash Window
+# Splash window
 $reader = New-Object System.Xml.XmlNodeReader ([xml]$SplashWindowContent)
 $splash = [Windows.Markup.XamlReader]::Load($reader)
-# Show Splash Window
 $splash.Show()
 
 # ================================
 #region Hashtable
 # ================================
-# Synchronized Hashtable for shared variables
 $itt = [Hashtable]::Synchronized(@{
     ProcessRunning = $false
     database       = @{}
@@ -27,10 +39,10 @@ $itt = [Hashtable]::Synchronized(@{
     version        = "#{replaceme}"
     registryPath   = "HKCU:\Software\ITT@emadadel"
     Theme          = "default"
-    Date           = (Get-Date -Format "MM/dd/yyy")
+    Date           = (Get-Date -Format "MM/dd/yyyy")
     Language       = "default"
     ittDir         = "$env:ProgramData\itt\"
-    command        = "$($MyInvocation.MyCommand.Definition)"
+    command        = $MyInvocation.MyCommand.Definition
 })
 # ================================
 #endregion Hashtable
@@ -39,14 +51,12 @@ $itt = [Hashtable]::Synchronized(@{
 # ================================
 #region Check for updates
 # ================================
-if(-not $Debug)
-{
+if (-not $Debug) {
     Write-Host "`n  Checking everything...`n"
 
-    while ($true) 
-    {
+    while ($true) {
         try {
-            $latestVersion = (Invoke-RestMethod -Uri "https://raw.githubusercontent.com/emadadeldev/ittea/refs/heads/main/version.txt" -ErrorAction Stop).Trim()
+            $latestVersion = (Invoke-RestMethod -Uri "https://raw.githubusercontent.com/emadadeldev/ittea/refs/heads/main/version.txt" -UseBasicParsing -TimeoutSec 15 -ErrorAction Stop).Trim()
 
             if ($latestVersion -ne $itt.version) {
                 $splash.Close()
@@ -57,37 +67,25 @@ if(-not $Debug)
             }
             break
         }
-        catch 
-        {
+        catch {
             Write-Host "  Unstable internet connection detected. Retrying in 10 seconds...`n" -ForegroundColor Yellow
-            Start-Sleep 10
+            Start-Sleep -Seconds 10
         }
     }
 }
 # ================================
 #endregion Check for updates
 # ================================
-# ================================
-#endregion Check for updates
-# ================================
 
-# ================================
-#region Ask user for administrator privileges if not already running as admin
-# ================================
-if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-    Start-Process -FilePath "PowerShell" -ArgumentList "-ExecutionPolicy Bypass -NoProfile -Command `"$($MyInvocation.MyCommand.Definition)`"" -Verb RunAs
-    exit
-}
-# ================================
-#endregion Ask user for administrator privileges if not already running as admin
-# ================================
-Write-Host "  Version [$($itt.Version)]" -ForegroundColor Green
+Write-Host "  Version [$($itt.version)]" -ForegroundColor Green
 Write-Host "  Status [Verified]" -ForegroundColor Green
 Write-Host "`n  Relax, good things are loading… almost there!`n"
+
 # ================================
-#region MAXIMIZE CURRENT WINDOW
+#region Maximize console window
 # ================================
-Add-Type @"
+if (-not ('Win32' -as [type])) {
+    Add-Type @"
 using System;
 using System.Runtime.InteropServices;
 public class Win32 {
@@ -97,14 +95,13 @@ public class Win32 {
     public static extern IntPtr GetConsoleWindow();
 }
 "@
-
-$hwnd = [Win32]::GetConsoleWindow()
-[Win32]::ShowWindowAsync($hwnd, 3) | Out-Null
+}
+[void][Win32]::ShowWindowAsync([Win32]::GetConsoleWindow(), 3)
 # ================================
-#endregion MAXIMIZE CURRENT WINDOW
+#endregion Maximize console window
 # ================================
 
-# Create directory if it doesn't exist
-if (-not (Test-Path -Path $itt.ittDir)) {New-Item -ItemType Directory -Path $itt.ittDir -Force | Out-Null}
-# Trace the script
-Start-Transcript -Path (Join-Path $itt.ittDir "logs\log_$(Get-Date -Format 'yyyy-MM-dd').log") -Append -Force *> $null
+# Create directories (logs included) and start transcript
+$logDir = Join-Path $itt.ittDir "logs"
+if (-not (Test-Path -Path $logDir)) { [void](New-Item -ItemType Directory -Path $logDir -Force) }
+Start-Transcript -Path (Join-Path $logDir "log_$(Get-Date -Format 'yyyy-MM-dd').log") -Append -Force *> $null
