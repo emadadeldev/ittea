@@ -24,7 +24,7 @@
     "Description": "Restore the old context menu",
     "Category": "Classic",
     "IsChecked": false,
-    "Requires": "11",
+    "Requires": "• 11",
     "Script": [
       "irm https://raw.githubusercontent.com/emadadeldev/itt-tweaks/refs/heads/main/Restore%20Classic%20Context%20Menu%20Windows%2011/run.ps1 | iex"
     ]
@@ -224,7 +224,7 @@
     "Description": "Recall is an upcoming preview experience exclusive to Copilot+",
     "Category": "Privacy",
     "IsChecked": false,
-    "Requires": "11 24H",
+    "Requires": "• 11 24h",
     "Script": [
       "irm https://raw.githubusercontent.com/emadadeldev/itt-tweaks/refs/heads/main/Disable%20Recall%20Snapshots%20in%20Windows%2011%2024H/run.ps1 | iex"
     ]
