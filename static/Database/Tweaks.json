@@ -44,7 +44,7 @@
     "Description": "Disable Taskbar icons",
     "Category": "Performance",
     "IsChecked": false,
-    "Requires": "10",
+    "Requires": "• 10",
     "Script": [
       "irm https://raw.githubusercontent.com/emadadeldev/itt-tweaks/refs/heads/main/Clean%20Taskbar/run.ps1 | iex"
     ]
@@ -322,7 +322,7 @@
   {
     "Content": "Enable F8 boot menu options",
     "Description": "Enable F8 boot menu options",
-    "Category": "BIOS",
+    "Category": "Personalization",
     "IsChecked": false,
     "Requires": "• 10/11",
     "Script": [
@@ -684,7 +684,7 @@
     "Description": "Removes the Microsoft Edge browser from your system",
     "Category": "Personalization",
     "IsChecked": false,
-    "Requires": "10",
+    "Requires": "• 10",
     "Script": [
       "irm https://raw.githubusercontent.com/emadadeldev/itt-tweaks/refs/heads/main/remove%20edge/run.ps1 | iex"
     ]
