@@ -1,10 +1,9 @@
 <p align="center">
  
-> [!NOTE]  
-> My old GitHub account was restricted without any reason from GitHub support.  
-> This is the new repository and main, please share it so people can easily find it. 
-> There are backups on 
-> [Gitlab](https://gitlab.com/emadadel/itt/-/tree/main) and [Codeberg](https://codeberg.org/emadadel/itt).
+> [!NOTE]
+> The previous GitHub account was restricted. This repository is the current official main source.
+>
+> Mirrors: [GitLab](https://gitlab.com/emadadel/itt/-/tree/main) · [Codeberg](https://codeberg.org/emadadel/itt)
 
 </p>
 
@@ -100,49 +99,13 @@ iex "& { $(irm bit.ly/ittco) } -i .\filename.itt"
 
 </div>
 
-<br>
 
-# ❤️ Donate
+## ❤️ Donate
 
-<a href="https://paypal.me/emadadeldev" target="_blank">
-  <img src="https://img.shields.io/badge/PayPal-Donate-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Donate with PayPal" height="36">
-</a>
-<a href="https://www.buymeacoffee.com/emadadeldev" target="_blank">
-  <img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="36">
-</a>
-<a href="https://ko-fi.com/emadadeldev" target="_blank">
-  <img src="https://cdn.ko-fi.com/cdn/kofi3.png?v=3" alt="Buy Me a Coffee at ko-fi.com" height="36">
-</a>
+If ITT helps you, consider supporting its development:
 
-<br>
+- [PayPal](https://paypal.me/emadadeldev)
+- [Buy Me a Coffee](https://www.buymeacoffee.com/emadadeldev)
+- [Ko-fi](https://ko-fi.com/emadadeldev)
 
-## ✊ Above All, We Stand for Humanity
-
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&pause=5000&color=F70000&width=435&lines=%23STOP_GENOCIDE!;%23StandWithPalestine" alt="Typing SVG" />
-</a>
-
-<p align="left">
-  <a href="https://www.palestinercs.org/en/Donation" target="_blank">
-    <img src="https://media1.giphy.com/media/iUNO3pXpfqiZ8JQ1Jo/giphy.gif" width="270" alt="Palestine GIF" />
-  </a>
-  <a href="https://www.reddit.com/r/Palestine/wiki/donate/" target="_blank">
-    <img src="https://styles.redditmedia.com/t5_2qhak/styles/image_widget_78cydyzl3ktb1.png" width="339" alt="Stand with Palestine" />
-  </a>
-</p>
-
-## Open Your Eyes
-
-* [Palestine Red Crescent Society](https://www.palestinercs.org/en/Donation)
-* [Support via Boycott](https://boycott4.github.io/boycott/)
-* [ZionistThings on Reddit](https://www.reddit.com/r/ZionistThings/)
-* [Israel Exposed on Telegram](https://t.me/+p_Ufon9FBOY0Y2Q0)
-* [Israel Exposed on X](https://x.com/xIsraelExposedx)
-* [Stop Murdering Journalists](https://stopmurderingjournalists.com/)
-* [Zionism Observer](https://zionism.observer/)
-* [Databases for Palestine](https://databasesforpalestine.org/)
-<div align="Center">
-
-### "If you can't lift the injustice, at least tell everyone about it."
-### "إذا لم تستطع رفع الظلم، على الاقل اخبر الجميع عنه"
 </div>
