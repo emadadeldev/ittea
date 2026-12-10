@@ -4288,5 +4288,15 @@
     "itt": "na",
     "category": "Utilities",
     "IsChecked": false
+  },
+  {
+    "Content": "Sonora",
+    "Description": "A Music Desktop Application",
+    "choco": "na",
+    "scoop": "na",
+    "winget": "SonoraHQ.Sonora",
+    "itt": "na",
+    "category": "Media",
+    "IsChecked": false
   }
 ]
