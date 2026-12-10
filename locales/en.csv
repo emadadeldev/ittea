@@ -26,7 +26,7 @@ Device_Manager,Device Manager
 Power_Options,Power options
 System_Info,System Info
 Use_system_setting,Use system setting
-Create_desktop_shortcut,Create desktop shortcut
+Create_desktop_shortcut,Shortcut
 Reset_preferences,Reset Preferences
 Reopen_itt_again,Please reopen itt again.
 Theme,Theme
@@ -68,3 +68,5 @@ protection,Protection
 classic,Classic
 auto,Auto
 package_manager,Package Manager
+tooltip_installBtn,Install selected apps
+tooltip_applyBtn,Apply selected apps
