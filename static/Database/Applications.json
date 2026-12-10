@@ -4278,5 +4278,15 @@
     "itt": "na",
     "category": "Portable",
     "IsChecked": false
+  },
+  {
+    "Content": "Claude Desktop",
+    "Description": "Anthropic's Claude Desktop Application",
+    "choco": "claude",
+    "scoop": "na",
+    "winget": "Anthropic.Claude",
+    "itt": "na",
+    "category": "Utilities",
+    "IsChecked": false
   }
 ]
