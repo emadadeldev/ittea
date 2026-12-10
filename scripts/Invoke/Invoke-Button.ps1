@@ -170,9 +170,6 @@ function Invoke-Button {
         "donate" {
             Start-Process("https://www.paypal.com/paypalme/emadadeldev")
         }
-        "spotx" {
-            Start-Process("https://github.com/SpotX-Official/SpotX")
-        }
         "bc" {
             Start-Process("https://batscave.gitlab.io")
         }
