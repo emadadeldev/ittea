@@ -71,3 +71,5 @@ classic,كلاسيكي
 auto,تلقائي
 package_manager,مدير الحزم
 FlowDirection,RightToLeft
+tooltip_installBtn,تثبيت البرامج المختارة
+tooltip_applyBtn,تثبيت التحسينات المختارة
