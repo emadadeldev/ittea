@@ -21,30 +21,18 @@ param (
     [switch]$Debug
 )
 
-# Initialize synchronized hashtable
+# Initializeialize synchronized hashtable
 $itt = [Hashtable]::Synchronized(@{})
 $global:imageLinkMap = @{}
 $global:TitleContent = ""
 $global:DateContent = ""
 
-# ---------------------------------------------------------------------------
-# Output buffer: everything is collected in memory and written to disk ONCE.
-# ---------------------------------------------------------------------------
-$OutBuffer = [System.Text.StringBuilder]::new(2MB)
-$NL = [Environment]::NewLine
-$BuildDate = Get-Date -Format 'y.M.d'
-
-# Precompiled regexes for -Realsee (same patterns as before, case-insensitive like -replace)
-$rxOpts = [System.Text.RegularExpressions.RegexOptions]'IgnoreCase, Compiled'
-$rxDebug = [regex]::new('(#\s*debug start[\s\S]*?#\s*debug end)', $rxOpts)
-$rxBlock = [regex]::new('<#[\s\S]*?#>', $rxOpts)
-$rxHtml = [regex]::new('<!.*', $rxOpts)
-$rxLineCmt = [regex]::new('^\s*#.*$', $rxOpts)
-
 try {
     if (Test-Path -Path $OutputScript) { Remove-Item -Path $OutputScript -Force }
     Clear-Host
     Write-Host "[-] Delete old itt.ps1..."
+    # Wait until to remove old file
+    Start-Sleep -Seconds 1
 }
 catch {
     Write-Host $psitem.Exception.Message
@@ -54,94 +42,116 @@ catch {
 # Generate Locales
 function Convert-Locales {
     param (
-        [string]$csvFolderPath = "locales",
+        [string]$csvFolderPath = "locales", 
         [string]$jsonOutputPath = "static/Database/locales.json"
     )
     Write-Host "[+] Converting locales CSV files..." -ForegroundColor Yellow
-
-    $controlsDict = [System.Collections.Specialized.OrderedDictionary]::new()
-    foreach ($file in Get-ChildItem -Path $csvFolderPath -Filter *.csv) {
-        $language = $file.BaseName
-        if (-not $controlsDict.Contains($language)) {
-            $controlsDict[$language] = [System.Collections.Specialized.OrderedDictionary]::new()
+    # Initialize an OrderedDictionary to store the "Controls" object
+    $locales = @{
+        "Controls" = [System.Collections.Specialized.OrderedDictionary]@{}
+    }
+    # Get all CSV files in the specified folder and process each one
+    Get-ChildItem -Path $csvFolderPath -Filter *.csv | ForEach-Object {
+        # Import the content of the current CSV file
+        $csvData = Import-Csv -Path $_.FullName
+        # Extract the filename without the extension to use as the language key
+        $language = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+        # If the language key doesn't already exist in the Controls object, add it
+        if (-not $locales["Controls"].Contains($language)) {
+            $locales["Controls"][$language] = [System.Collections.Specialized.OrderedDictionary]@{}  # Use OrderedDictionary
         }
-        foreach ($row in Import-Csv -Path $file.FullName) {
-            $controlsDict[$language][$row.Key] = $row.Text
+        # Loop through each row of the CSV file and add the key-value pairs to the respective language section
+        foreach ($row in $csvData) {
+            $locales["Controls"][$language][$row.Key] = $row.Text
         }
     }
-    $locales = @{ "Controls" = $controlsDict }
-
+    # Convert the hashtable to JSON format and save it to the specified output path
     $jsonOutput = $locales | ConvertTo-Json -Compress
+    # Read existing JSON content if the file exists
+
     $existingJsonOutput = if (Test-Path $jsonOutputPath) { Get-Content $jsonOutputPath -Raw } else { "" }
+    # Normalize both JSON outputs for comparison
 
-    # Fast path: identical text -> nothing to do. Otherwise fall back to the original semantic comparison.
-    $unchanged = $false
-    if ($existingJsonOutput -and ($existingJsonOutput.TrimEnd() -ceq $jsonOutput)) {
-        $unchanged = $true
-    }
-    else {
-        $jsonOutputNormalized = $jsonOutput | ConvertFrom-Json | ConvertTo-Json
-        $existingJsonOutputNormalized = $existingJsonOutput | ConvertFrom-Json | ConvertTo-Json
-        $unchanged = ($existingJsonOutputNormalized -eq $jsonOutputNormalized)
-    }
-
-    if (-not $unchanged) {
+    $jsonOutputNormalized = $jsonOutput | ConvertFrom-Json | ConvertTo-Json
+    $existingJsonOutputNormalized = $existingJsonOutput | ConvertFrom-Json | ConvertTo-Json 
+    
+    # Write the JSON to the specified file only if it has changed
+    if ($existingJsonOutputNormalized -ne $jsonOutputNormalized) {
         Set-Content -Path $jsonOutputPath -Value $jsonOutput -Encoding UTF8
         Write-Host "[+] locales.json file updated." -ForegroundColor Yellow
     }
     else {
-        Write-Host "[i] No changes detected in locales.json"
+        Write-Host "[i] No changes detected in locales.json" 
     }
 
     return $locales
 }
-
-# write content to the output buffer
+# write content to output script
 function WriteToScript {
     param ([string]$Content)
 
-    if ($Realsee) {
-        # Remove all comments and debug sections
-        $Content = $rxDebug.Replace($Content.Trim(), '')
-        $Content = $rxBlock.Replace($Content, '')
-        $Content = $rxHtml.Replace($Content, '')
-        $kept = [System.Collections.Generic.List[string]]::new()
-        foreach ($line in ($Content -split "`r?`n")) {
-            $line = $rxLineCmt.Replace($line, '').Trim()
-            if ($line.Length -gt 0) { $kept.Add($line) }
+    try {
+
+        if ($Realsee) {
+            # Remove all comments and debug sections
+            $Content = $Content.Trim()
+            $Content = $Content -replace '(#\s*debug start[\s\S]*?#\s*debug end)', ''
+            $Content = $Content -replace '<#[\s\S]*?#>', ''
+            $Content = $Content -replace '<!.*', ''
+            $Content = ($Content -split "`r?`n" | ForEach-Object {
+                    ($_ -replace '^\s*#.*$', '').Trim()
+                }) -join "`n"
+
+            $Content = ($Content -split "`r?`n" | Where-Object { $_ -notmatch '^\s*$' }) -join "`n"
+            $Content = $Content.Trim()
         }
-        $Content = $kept -join "`n"
+
+        $streamWriter = $null
+
+        try {
+            $streamWriter = [System.IO.StreamWriter]::new($OutputScript, $true, [System.Text.Encoding]::UTF8)
+
+            if ($Content) {
+                foreach ($line in $Content -split "`r?`n") {
+                    $streamWriter.WriteLine($line)
+                }
+            }
+        }
+        finally {
+            if ($null -ne $streamWriter) {
+                $streamWriter.Dispose()
+            }
+        }
     }
-
-    if ($Content) {
-        [void]$OutBuffer.Append(($Content -replace "`r?`n", $NL)).Append($NL)
+    catch {
+        Write-Error "An error occurred: $_"
+        break
     }
 }
-
-function WriteRegionBegin ([string]$Name) {
-    WriteToScript -Content "#===========================================================================`n#region Begin $Name`n#==========================================================================="
-}
-function WriteRegionEnd ([string]$Name) {
-    WriteToScript -Content "#===========================================================================`n#endregion End $Name`n#==========================================================================="
-}
-
-# Replace placeholder inside what was already written (in memory, no file round-trip)
-function ReplaceTextInBuffer {
+# Replace placeholder function
+function ReplaceTextInFile {
     param (
+        [string]$FilePath,
         [string]$TextToReplace,
         [string]$ReplacementText
     )
     Write-Host "[+] Replacing Placeholder..." -ForegroundColor Yellow
-    $text = $OutBuffer.ToString() -replace [regex]::Escape($TextToReplace), $ReplacementText
-    [void]$OutBuffer.Clear().Append($text)
+    # Read the content of the file
+    $content = Get-Content $FilePath
+    # Replace the text
+    $newContent = $content -replace [regex]::Escape($TextToReplace), $ReplacementText
+    # Write the modified content back to the file
+    $newContent | Out-File -FilePath $FilePath -Encoding utf8
 }
-
 # handle file content generation
 function AddFileContentToScript {
-    param ([string]$FilePath)
-    WriteToScript -Content (Get-Content -Path $FilePath -Raw)
+    param (
+        [string]$FilePath
+    )
+    
+    $Content = Get-Content -Path $FilePath -Raw
+    WriteToScript -Content $Content
 }
-
 # process files in a directory
 function ProcessDirectory {
     param (
@@ -150,28 +160,32 @@ function ProcessDirectory {
     )
 
     try {
-        foreach ($file in Get-ChildItem $Directory -Recurse -File) {
-            if ($Skip -contains $file.Name) {
-                Write-Host "[-] Skip $($file.Name) from Process Directory." -ForegroundColor Yellow
-                continue
+        
+        Get-ChildItem $Directory -Recurse -File | ForEach-Object {
+        
+            if ($Skip -contains $_.Name) {
+                Write-Host "[-] Skip $($_.Name) from Process Directory." -ForegroundColor Yellow
+                return
             }
-            if ($file.DirectoryName -ne $Directory) {
-                AddFileContentToScript -FilePath $file.FullName
+    
+            if ($_.DirectoryName -ne $Directory) {
+                AddFileContentToScript -FilePath $_.FullName
+                #Write-Host "[-] Successfully $($_.Name) in final output." -ForegroundColor Yellow    
             }
         }
     }
     catch {
-        Write-Host "[!] Failed to add '$($file.Name)' to the final output." -ForegroundColor Red
+        Write-Host "[!] Failed to add '$($_.Name)' to the final output." -ForegroundColor Red
         Write-Host "Error: $_" -ForegroundColor Red
         break
     }
 }
-
-# Generate Checkboxes apps/tweaks/settings
+# Generate Checkboxex apps/tewaks/settings
 function GenerateCheckboxes {
+
     param (
         [array]$Database,
-        [string]$DatabaseName,
+        [string]$DatabaseName,          
         [string]$ContentField,
         [string]$TagField = "",
         [string]$TipsField = "",
@@ -182,31 +196,43 @@ function GenerateCheckboxes {
 
     Write-Host "[+] Generating Listview Checkboxes..." -ForegroundColor Yellow
 
-    $sb = [System.Text.StringBuilder]::new()
-    $dbName = $DatabaseName.ToLower()
-    $Toggle = if ($ToggleField) { 'Style="{StaticResource ToggleSwitchStyle}"' } else { "" }
+    $Checkboxes = ""
 
     foreach ($Item in $Database) {
-        $CleanedDescription = $Item.Description -replace '[^\w\s./]', ''
-        $Content = $Item.$ContentField
 
-        $Tag = switch ($dbName) {
-            "applications" { "$($Item.Choco)|$($Item.Scoop)|$($Item.Winget)|$($Item.ITT)" }
-            "tweaks" { "$($Item.Script)" }
-            default { "" }
+        # Clean description and category to remove special characters
+        $CleanedDescription = $Item.Description -replace '[^\w\s./]', ''
+        $CleanedCategory = $Item.Category -replace '[^\w\s]', ''
+        $CleanedName = $Item.Name -replace '[^a-zA-Z0-9]', ''
+        $Content = $Item.$ContentField
+        $ChocoPkg = $Item.Choco
+        $ScoopPkg = $Item.Scoop
+        $WingetPkg = $Item.Winget
+        $ITTPkg = $Item.ITT
+        $Script = $Item.Script
+
+        switch ($DatabaseName.ToLower()) {
+
+            "applications" {
+                $Tag = "$ChocoPkg|$ScoopPkg|$WingetPkg|$ITTPkg"
+            }
+            "tweaks" {
+                $Tag = "$Script"
+            }
         }
 
-        $Name = if ($NameField) { 'Name="' + ($Item.Name -replace '[^a-zA-Z0-9]', '') + '"' } else { "" }
+        $Name = if ($NameField) { "Name=`"$($CleanedName)`"" } else { "" }
+        $Toggle = if ($ToggleField) { "Style=`"{StaticResource ToggleSwitchStyle}`"" } else { "" }
 
-        [void]$sb.AppendLine(@"
+        # Build the CheckBox and its container
+        $Checkboxes += @"
         <StackPanel Orientation="Vertical" Margin="0">
                 <CheckBox Content="$Content" FontSize="15" Margin="5,8,0,15" Tag="$Tag" $Toggle $Name ToolTip="$CleanedDescription"/>
         </StackPanel>
-"@)
+"@
     }
-    return $sb.ToString()
+    return $Checkboxes
 }
-
 # Process each JSON file in the specified directory
 function Sync-JsonFiles {
     param (
@@ -216,22 +242,27 @@ function Sync-JsonFiles {
         [string]$OutputScriptPath,
         [string[]]$Skip
     )
-    foreach ($file in Get-ChildItem $DatabaseDirectory -Filter *.json -File) {
+    Get-ChildItem $DatabaseDirectory | Where-Object { $_.Extension -eq ".json" } | ForEach-Object {
 
-        if ($Skip -contains $file.Name) {
-            Write-Host "[-] Skip $($file.Name) from ProcessDirectory." -ForegroundColor Yellow
-            continue
+        if ($Skip -contains $_.Name) {
+            Write-Host "[-] Skip $($_.Name) from ProcessDirectory." -ForegroundColor Yellow
+            return
         }
 
-        $json = Get-Content $file.FullName -Raw
+        # Get the content of the JSON file as raw text
+        $json = Get-Content $_.FullName -Raw
 
         # Cache json file into $itt.database
-        $itt.database.($file.BaseName) = $json | ConvertFrom-Json
+        $itt.database.$($_.BaseName) = $json | ConvertFrom-Json
 
-        WriteToScript -Content "`$itt.database.$($file.BaseName) = @'`n$json`n'@ | ConvertFrom-Json"
+        # Prepare the output with the @' and '@ format
+        $output = "`$itt.database.$($_.BaseName) = @'`n$json`n'@ | ConvertFrom-Json"
+
+        # Write the output to the script file
+        #Write-Output $output | Out-File $OutputScriptPath -Append -Encoding Default
+        WriteToScript -Content $output = $OutputScriptPath
     }
 }
-
 # Update app tweaks etc count.. from README.MD
 function Update-Readme {
     param (
@@ -239,69 +270,84 @@ function Update-Readme {
         [string]$NewReadmePath = "README.md"
     )
     Write-Host "[+] Updating README..." -ForegroundColor Yellow
+    # Read the content of the original README.md file
     $readmeContent = Get-Content -Path $OriginalReadmePath -Raw
-    $badgeUrl = "![Version](https://img.shields.io/badge/Version-$BuildDate-blue?logo=git&logoColor=white&style=flat-square)"
-
+    $badgeUrl = "![Version](https://img.shields.io/badge/Version-$(Get-Date -Format 'y.M.d')-blue?logo=git&logoColor=white&style=flat-square)"
+    # Prepare values for the placeholders
     $applicationsCount = $itt.database.Applications.Count
     $tweaksCount = $itt.database.Tweaks.Count
+    $quotesCount = (Get-Content -Path ".\static\Database\Quotes.json" | ConvertFrom-Json).Quotes.Count
     $settingsCount = $itt.database.Settings.Count
-    $quotesCount = (Get-Content -Path ".\static\Database\Quotes.json" -Raw | ConvertFrom-Json).Quotes.Count
+    $localesCount = ((Get-Content ".\static\Database\locales.json" -Raw | ConvertFrom-Json).Controls.PSObject.Properties | Measure-Object).Count
 
-    # locales were already parsed by Sync-JsonFiles -> no second parse from disk
-    $loc = $itt.database.locales
-    $localesCount = if ($loc -is [pscustomobject]) { @($loc.Controls.PSObject.Properties).Count } else { $loc.Controls.Count }
-
+    # Create a hashtable for placeholders and their replacements
     $placeholders = @{
-        "#{a}"           = $applicationsCount
-        "#{t}"           = $tweaksCount
-        "#{q}"           = $quotesCount
-        "#{s}"           = $settingsCount
-        "#{l}"           = $localesCount
+        "#{a}"    = $applicationsCount
+        "#{t}"    = $tweaksCount
+        "#{q}"    = $quotesCount
+        "#{s}"    = $settingsCount
+        "#{l}"  = $localesCount
         "<!-- {ver} -->" = $badgeUrl
     }
+    # Replace placeholders in a single pass
     $updatedContent = $readmeContent
     foreach ($key in $placeholders.Keys) {
         $updatedContent = $updatedContent -replace [regex]::Escape($key), $placeholders[$key]
     }
+    # Write the updated content to the new README.md file
     Set-Content -Path $NewReadmePath -Value $updatedContent -Encoding UTF8
-    Write-Host "`n"
+    Write-Host `n`
+    # Output the counts to the console in one go
     Write-Host "🔸$applicationsCount Apps`n🔸$tweaksCount Tweaks`n🔸$quotesCount Quotes`n🔸$settingsCount Settings`n🔸$localesCount Locales"
 }
-
 # Add New Contributor to Contributor.md and show his name in about window
 function NewCONTRIBUTOR {
+
+    # Define paths
     $gitFolder = ".git"
     $contribFile = ".github/CONTRIBUTOR.md"
-
-    $username = $null
-    $configFile = Join-Path $gitFolder "config"
-    if (Test-Path $configFile) {
-        if ((Get-Content $configFile -Raw) -match 'url\s*=\s*https?://github.com/([^/]+)/') {
-            $username = $matches[1]
+    
+    # Function to get GitHub username from .git folder
+    function Get-GitHubUsername {
+        $configFile = Join-Path $gitFolder "config"
+        if (Test-Path $configFile) {
+            $configContent = Get-Content $configFile -Raw
+            if ($configContent -match 'url\s*=\s*https?://github.com/([^/]+)/') {
+                return $matches[1]
+            }
         }
+        return $null
     }
+    # Get GitHub username
+    $username = Get-GitHubUsername
     if (-not $username) {
-        Write-Host "GitHub username not found in .git/config." -ForegroundColor Red
+        Write-Error "GitHub username not found in .git/config." -ForegroundColor Red
         exit 1
     }
-
+    # Read CONTRIBUTORS.md content and ensure username is unique
     if (Test-Path $contribFile) {
-        $contribLines = @(Get-Content $contribFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" } | Sort-Object -Unique)
+        $contribLines = Get-Content $contribFile | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne "" } | Sort-Object -Unique
         if ($username -notin $contribLines) {
             Add-Content $contribFile $username
             $contribLines += $username
         }
     }
     else {
+        # Create CONTRIBUTORS.md if it doesn't exist and add the username
         Set-Content $contribFile $username
         $contribLines = @($username)
     }
 
-    return (($contribLines | ForEach-Object {
-                "<TextBlock Text=`"$_`" Margin=`"1`" Foreground=`"{DynamicResource PrimaryTextColor}`" />"
-            }) -join "`n")
-}
+    $devs = @()
+    foreach ($name in $contribLines) {
+        $devs += "<TextBlock Text=`"$name`" Margin=`"1`" Foreground=`"{DynamicResource PrimaryTextColor}`" />"
+    }
+   
+    $devsString = $devs -join "`n"
 
+    return $devsString
+
+}
 # Generate Changelog Window Content from CHANGELOG.md
 function ConvertTo-Xaml {
     param (
@@ -310,10 +356,9 @@ function ConvertTo-Xaml {
         [string]$DescriptionFontSize = 15
     )
     Write-Host "[+] Generating Events Window Content..." -ForegroundColor Yellow
-    $xaml = [System.Text.StringBuilder]::new()
-    # NOTE: kept from the original -> the "### " branch has always emitted an EMPTY Text (see notes).
-    $Description = ''
-
+    # Initialize XAML as an empty string
+    $xaml = ""
+    # Process each line of the input text
     foreach ($line in $text -split "`n") {
         switch -Regex ($line) {
 
@@ -322,147 +367,194 @@ function ConvertTo-Xaml {
                 $global:DateContent += $matches[1].Trim()
             }
             "!\[itt\.xName:(.+?)\s*\[(.+?)\]\]\((.+?)\)" {
-                $name = $matches[1].Trim()
-                $link = $matches[2].Trim()
-                [void]$xaml.Append(
-                    "<Image x:Name=''$name'' Cursor=''Hand'' ToolTip=''Click to visit'' Margin=''15,0,0,15'' Height=''Auto'' Width=''388'' HorizontalAlignment=''Left''>
+                # Image section
+                $xaml += 
+                "<Image x:Name=''$($matches[1].Trim())'' Cursor=''Hand'' ToolTip=''Click to visit'' Margin=''15,0,0,15'' Height=''Auto'' Width=''388'' HorizontalAlignment=''Left''>
                     <Image.Source>
                         <BitmapImage UriSource=''$($matches[3].Trim())'' CacheOption=''OnLoad''/>
                     </Image.Source>
-                </Image> `n")
+                </Image> `n"
+                $link = $matches[2].Trim()   # Extract the link from inside the brackets
+                $name = $matches[1].Trim()   # Extract the xName after 'tt.xName:'
                 $global:imageLinkMap[$name] = $link
+                # Image section
             }
             # Headline
             "^# (.+)" {
-                $Headline = $matches[1].Trim()
-                [void]$xaml.Append("<TextBlock Text=''$Headline'' FontSize=''$HeadlineFontSize'' Padding=''10 25 0 20'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''/>`n")
+                $Headline = $matches[1].Trim()  
+                $xaml += "<TextBlock Text=''$Headline'' FontSize=''$HeadlineFontSize'' Padding=''10 25 0 20'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''/>`n" 
             }
             ### Description
             "^### (.+)" {
-                [void]$xaml.Append("<TextBlock Text=''$Description'' FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Padding=''10 0 0 10'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap'' MaxWidth=''500''/>`n")
+                $text = $matches[1].Trim()
+                $xaml += "<TextBlock Text=''$Description'' FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Padding=''10 0 0 10'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap'' MaxWidth=''500''/>`n"
             }
             # - Lists
             "^- (.+)" {
-                $List = $matches[1].Trim()
-                [void]$xaml.Append("
+                $List = $matches[1].Trim()  
+                $xaml += "
                 <StackPanel Orientation=''Vertical''>
                     <TextBlock Text=''• $List'' Padding=''35,0,0,0'' FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Width=''Auto'' Height=''Auto'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''/>
                 </StackPanel>
-                `n")
+                `n" 
             }
         }
     }
-    return $xaml.ToString()
+    
+    return $xaml
 }
-
-# ---------------------------------------------------------------------------
-# Theme / locale helpers (files are read once and cached)
-# ---------------------------------------------------------------------------
-$ThemeCache = $null
-function Get-ThemeCache {
-    if ($null -eq $script:ThemeCache) {
-        $script:ThemeCache = @(Get-ChildItem -Path "themes" -File | ForEach-Object {
-                [pscustomobject]@{
-                    BaseName  = $_.BaseName
-                    Extension = $_.Extension
-                    Content   = Get-Content $_.FullName -Raw
-                }
-            })
-    }
-    return $script:ThemeCache
-}
-
 # Generate themes menu items
 function GenerateThemesKeys {
-    param ([string]$ThemesPath = "themes")
+    param (
+        [string]$ThemesPath = "themes"
+    )
     Write-Host "[+] Generating Themes Keys..." -ForegroundColor Yellow
+    # Validate the path
     if (-Not (Test-Path $ThemesPath)) {
         Write-Host "The specified path does not exist: $ThemesPath" -ForegroundColor Red
         return
     }
-    $sb = [System.Text.StringBuilder]::new()
-    foreach ($theme in Get-ThemeCache) {
-        $content = $theme.Content
+    # Create a StringBuilder for better performance on string concatenation
+    $stringBuilder = New-Object System.Text.StringBuilder
+    # Generate MenuItem entries for each file in the themes folder
+    Get-ChildItem -Path $ThemesPath -File | ForEach-Object {
+        # Read the content of each file
+        $content = Get-Content $_.FullName -Raw
+        # Use regex to extract content inside curly braces for Header and x:Key value
         $header = if ($content -match '\{(.*?)\}') { $matches[1] } else { "Unknown" }
         $name = if ($content -match 'x:Key="(.*?)"') { $matches[1] } else { "No Key" }
-        $null = $sb.AppendFormat("<MenuItem Name=`"{0}`" Header=`"{1}`"/>`n", $name, $header)
+        # Append the MenuItem entry to the StringBuilder
+        $null = $stringBuilder.AppendFormat("<MenuItem Name=`"{0}`" Header=`"{1}`"/>`n", $name, $header)
     }
-    return $sb.ToString().TrimEnd("`n".ToCharArray())
-}
 
+
+
+
+    # Convert StringBuilder to string and return the output
+    return $stringBuilder.ToString().TrimEnd("`n".ToCharArray())  # Remove the trailing newline
+}
 function GenerateThemesSwitch {
-    $sb = [System.Text.StringBuilder]::new()
-    foreach ($theme in Get-ThemeCache) {
-        if ($theme.Extension -ne '.xaml') { continue }
-        $n = $theme.BaseName
-        [void]$sb.Append("`n            `"$n`" {`"$n`"}")
-    }
-    return $sb.ToString()
-}
 
+    # Define the path to the Themes directory
+    $ThemesDir = "themes"
+
+    # Get all theme files (assuming they are named like Light.xaml, Dark.xaml, etc.)
+    $ThemeFiles = Get-ChildItem -Path $ThemesDir -Filter *.xaml
+
+    # Add cases for each theme file
+    foreach ($file in $ThemeFiles) {
+        $themeName = $file.BaseName
+        $switchStatement += @"
+                
+            "$themeName" {"$themeName"}
+"@
+    }
+
+    # Close the switch statement (without extra braces)
+    $switchStatement += @"
+"@
+
+    return $switchStatement
+}
 function GenerateLanguageSwitch {
-    $sb = [System.Text.StringBuilder]::new()
-    foreach ($file in Get-ChildItem -Path "locales" -Filter *.csv) {
-        $n = $file.BaseName
-        [void]$sb.Append("`n                `"$n`" {`"$n`"}")
-    }
-    return $sb.ToString()
-}
 
+    # Define the path to the Themes directory
+    $ThemesDir = "locales"
+
+    # Get all theme files (assuming they are named like Light.xaml, Dark.xaml, etc.)
+    $ThemeFiles = Get-ChildItem -Path $ThemesDir -Filter *.csv
+
+    # Add cases for each theme file
+    foreach ($file in $ThemeFiles) {
+        $themeName = $file.BaseName
+        $switchStatement += @"
+        
+                "$themeName" {"$themeName"}
+"@
+    }
+
+    # Close the switch statement (without extra braces)
+    $switchStatement += @"
+"@
+
+    return $switchStatement
+}
 function GenerateLocalesKeys {
-    param ([string]$localesPath = "locales")
+    param (
+        [string]$localesPath = "locales"
+    )
     Write-Host "[+] Generating Locales Keys..." -ForegroundColor Yellow
+    # Validate the path
     if (-Not (Test-Path $localesPath)) {
-        Write-Host "The specified path does not exist: $localesPath"
+        Write-Host "The specified path does not exist: $ThemesPath"
         return
     }
-    $sb = [System.Text.StringBuilder]::new()
-    $name = $null
-    # CSVs were already parsed by Convert-Locales -> reuse them
-    foreach ($entry in $LocalesData.Controls.GetEnumerator()) {
-        if ($entry.Value.Contains('name')) { $name = $entry.Value['name'] }
-        $null = $sb.AppendFormat("<MenuItem Name=`"{0}`" Header=`"{1}`"/>`n", "$($entry.Key)", "$name")
+    $stringBuilder = New-Object System.Text.StringBuilder
+    Get-ChildItem -Path $localesPath -Filter *.csv | ForEach-Object {
+        $csvData = Import-Csv -Path $_.FullName
+        $language = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+        foreach ($row in $csvData) {
+            if ($row.Key -eq 'name') {
+                $name = $row.Text
+            }
+        }
+        $null = $stringBuilder.AppendFormat("<MenuItem Name=`"{0}`" Header=`"{1}`"/>`n", "$language", "$name")
     }
-    return $sb.ToString().TrimEnd("`n".ToCharArray())
+    return $stringBuilder.ToString().TrimEnd("`n".ToCharArray())  # Remove the trailing newline
 }
-
 function GenerateClickEventHandlers {
     Write-Host "[+] Generating Click Event Handlers..." -ForegroundColor Yellow
     try {
-        $EventWindowScript = Get-Content -Path (Join-Path -Path "scripts/UI" -ChildPath "Show-Event.ps1") -Raw
-
-        $handlers = [System.Text.StringBuilder]::new()
-        foreach ($name in $global:imageLinkMap.Keys) {
-            $url = $global:imageLinkMap[$name]
-            [void]$handlers.Append("
+        # Define file paths for scripts and templates
+        $FilePaths = @{
+            "EventWindowScript" = Join-Path -Path "scripts/UI" -ChildPath "Show-Event.ps1"
+        }
+        # Read the content of the event window script file
+        $EventWindowScript = Get-Content -Path $FilePaths["EventWindowScript"] -Raw
+        # Initialize an empty string to hold event handler code
+        $EventHandler = ""
+        # Loop through each key in the global image link map
+        foreach ($name  in $global:imageLinkMap.Keys) {
+            # Get the URL corresponding to the current image link name
+            $url = $imageLinkMap[$name]
+            # Append a mouse click event handler for each image link
+            $EventHandler += 
+            "
             `$itt['window'].FindName('$name').add_MouseLeftButtonDown({
                     Start-Process('$url')
                 })
-            ")
+            `
+            "
         }
-        $EventHandler = $handlers.ToString()
-
+        # Create the event title assignment using the extracted content
         $EventTitle = "
-        `$itt['window'].FindName('date').text = '$global:DateContent'.Trim()
+        `$itt['window'].FindName('date').text = '$global:DateContent'`.Trim()
         "
+        # Replace placeholders in the event window script with actual event handlers and title
         $EventWindowScript = $EventWindowScript -replace '#{contorlshandler}', $EventHandler
         $EventWindowScript = $EventWindowScript -replace '#{title}', $EventTitle
-        WriteToScript -Content $EventWindowScript
+        # Write the modified content back to the script
+        WriteToScript -Content $EventWindowScript = $EventWindowScript
     }
     catch {
-        Write-Host $_.Exception.Message
+        Write-Host $_.Exception.Message # Capture the error message
         break
     }
 }
-
 # Generate GenerateInvokeButtons
 function GenerateInvokeButtons {
     Write-Host "[+] Generating Invoke-Buttons..." -ForegroundColor Yellow
+    # Define file paths for the Invoke button template
+    $FilePaths = @{
+        "Invoke" = Join-Path -Path "scripts/Invoke" -ChildPath "Invoke-Button.ps1"
+    }
     try {
-        $InvokeContent = Get-Content -Path (Join-Path -Path "scripts/Invoke" -ChildPath "Invoke-Button.ps1") -Raw
-
-        $menuItems = foreach ($theme in Get-ThemeCache) {
-            $Key = $theme.BaseName -replace '[^\w]', ''
+        # Read the content of the Invoke-Button.ps1 file
+        $InvokeContent = Get-Content -Path $FilePaths["Invoke"] -Raw
+        $menuItems = Get-ChildItem -Path "themes" -File | ForEach-Object {
+            # Get the filename without its extension
+            $filename = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+            $Key = $filename -replace '[^\w]', ''
             @"
             "$Key" {
                 Set-Theme -Theme `$action
@@ -473,7 +565,11 @@ function GenerateInvokeButtons {
 "@
         }
         $LanguageItems = Get-ChildItem -Path "locales" -File | ForEach-Object {
-            $Key = $_.BaseName -replace '[^\w]', ''
+            # Get the filename without its extension
+            $filename = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+            # Remove non-word characters to create a valid key
+            $Key = $filename -replace '[^\w]', ''
+            # Create a MenuItem block for each theme
             @"
             "$Key" {
                 Set-Language -lang "$Key"
@@ -487,10 +583,10 @@ function GenerateInvokeButtons {
         $LanguageItemsItemsOutput = $LanguageItems -join "`n"
         $InvokeContent = $InvokeContent -replace '#{locales}', "$LanguageItemsItemsOutput"
         $InvokeContent = $InvokeContent -replace '#{themes}', "$menuItemsOutput"
-        WriteToScript -Content $InvokeContent
+        WriteToScript -Content $InvokeContent = $InvokeContent
     }
     catch {
-        Write-Host $_.Exception.Message
+        Write-Host $_.Exception.Message 
         break
     }
 }
@@ -506,13 +602,11 @@ function WriteHeader {
 "@
 }
 
-# Databases (-Raw = single read instead of a line array)
-$LocalesData = Convert-Locales
 $itt.database = @{
-    Applications = (Get-Content -Path ./static/Database/Applications.json -Raw | ConvertFrom-Json)
-    Settings     = (Get-Content -Path ./static/Database/Settings.json -Raw | ConvertFrom-Json)
-    Tweaks       = (Get-Content -Path ./static/Database/Tweaks.json -Raw | ConvertFrom-Json)
-    locales      = $LocalesData
+    Applications = (Get-Content -Path ./static/Database/Applications.json | ConvertFrom-Json)
+    Settings     = (Get-Content -Path ./static/Database/Settings.json | ConvertFrom-Json)
+    Tweaks       = (Get-Content -Path ./static/Database/Tweaks.json | ConvertFrom-Json)
+    locales      = Convert-Locales
 }
 
 # Main script generation
@@ -529,44 +623,97 @@ param (
 )
 "@
 
-    # ---- Splash window ----
-    WriteRegionBegin "WPF Splach Window"
+    WriteToScript -Content @"
+#===========================================================================
+#region Begin WPF Splach Window
+#===========================================================================
+"@
+
+    # Define file paths
+    $FilePaths = @{
+        "SplashWindow"  = Join-Path -Path $windows  -ChildPath "SplashWindow.xaml"
+    }
     try {
-        $SplashWindowContent = ([string](Get-Content -Path (Join-Path -Path $windows -ChildPath "SplashWindow.xaml") -Raw)).Replace("'", "''")
+        # Read content from files
+        $SplashWindowContent = (Get-Content -Path $FilePaths["SplashWindow"] -Raw) -replace "'", "''"
+
+        # Final output
         WriteToScript -Content "`$SplashWindowContent = @`"`n$SplashWindowContent`n`"@"
+
     }
     catch {
         Write-Error "An error occurred while processing the XAML content: $($_.Exception.Message)"
         break
     }
-    WriteRegionEnd "WPF Splach Window"
 
-    # ---- Start ----
-    WriteRegionBegin "Start"
-    WriteToScript -Content (Get-Content -Path (Join-Path -Path $Initialize -ChildPath "start.ps1") -Raw)
-    ReplaceTextInBuffer -TextToReplace '#{replaceme}' -ReplacementText $BuildDate
-    WriteRegionEnd "Start"
+    WriteToScript -Content @"
+#===========================================================================
+#endregion End WPF Splach Window
+#===========================================================================
+"@
 
-    # ---- Localization ----
-    WriteRegionBegin "localization"
+ WriteToScript -Content @"
+
+#===========================================================================
+#region Begin Start
+#===========================================================================
+"@
+
+    $FilePaths = @{
+        "StartScript" = Join-Path -Path $Initialize  -ChildPath "start.ps1"
+    }
+
+    $MainXamlContent = Get-Content -Path $FilePaths["StartScript"] -Raw
+    WriteToScript -Content $MainXamlContent = $MainXamlContent
+    ReplaceTextInFile -FilePath $OutputScript -TextToReplace '#{replaceme}' -ReplacementText "$(Get-Date -Format 'y.M.d')"
+    WriteToScript -Content @"
+    
+#===========================================================================
+#endregion End Start
+#===========================================================================
+"@
+    WriteToScript -Content @"
+#===========================================================================
+#region Begin localization
+#===========================================================================
+"@
     Sync-JsonFiles -DatabaseDirectory $DatabaseDirectory -OutputScriptPath $OutputScript -Skip @("OST.json", "Quotes.json", "Applications.json", "Settings.json", "tweaks.json")
-    WriteRegionEnd "localization"
-
-    # ---- Main functions ----
-    WriteRegionBegin "Main Functions"
+    WriteToScript -Content @"
+#===========================================================================
+#endregion End localization
+#===========================================================================
+"@
+    # Write Main section
+    WriteToScript -Content @"
+#===========================================================================
+#region Begin Main Functions
+#===========================================================================
+"@
     GenerateInvokeButtons
     # Skips files to avoid duplicates.
     ProcessDirectory -Directory $ScritsDirectory -Skip @("Invoke-Button.ps1", "Show-Event.ps1")
-    WriteRegionEnd "Main Functions"
+    WriteToScript -Content @"
+#===========================================================================
+#endregion End Main Functions
+#===========================================================================
+"@
 
-    # ---- Main window ----
-    WriteRegionBegin "WPF Main Window"
+    WriteToScript -Content @"
+#===========================================================================
+#region Begin WPF Main Window
+#===========================================================================
+"@
 
-    $SettingsCheckboxes = GenerateCheckboxes -Database $itt.database.Settings -DatabaseName "settings" -ContentField "Name" -NameField "Name" -ToggleField "Style"
+    #$AppsCheckboxes   = GenerateCheckboxes -Database $itt.database.Applications -DatabaseName "applications" -ContentField "Name"
+    #$TweaksCheckboxes = GenerateCheckboxes -Database $itt.database.Tweaks -DatabaseName "tweaks" -ContentField "Name" -IsCheckedField "check"
+    $SettingsCheckboxes = GenerateCheckboxes -Database $itt.database.Settings -ContentField "Name" -NameField "Name" -ToggleField "Style=" { StaticResource ToggleSwitchStyle }""
 
-    # Theme files content (cached, read once)
-    $ThemeFilesContent = (Get-ThemeCache | ForEach-Object { $_.Content + $NL }) -join ''
+    # Get xaml files from Themes directory and put it inside MainXaml Content
+    $ThemeFilesContent = Get-ChildItem -Path "$Themes" -File | 
+    ForEach-Object { Get-Content $_.FullName -Raw } | 
+    Out-String
 
+    # Define file paths
     $FilePaths = @{
         "MainWindow"  = Join-Path -Path $windows  -ChildPath "MainWindow.xaml"
         "AboutWindow" = Join-Path -Path $windows  -ChildPath "AboutWindow.xaml"
@@ -577,63 +724,82 @@ param (
         "Style"       = Join-Path -Path $Assets   -ChildPath "Styles/Styles.xaml"
     }
     try {
-        $MainXamlContent = ([string](Get-Content -Path $FilePaths["MainWindow"] -Raw)).Replace("'", "''")
+        # Read content from files
+        $MainXamlContent = (Get-Content -Path $FilePaths["MainWindow"] -Raw) -replace "'", "''"
+        $AppXamlContent = Get-Content -Path $FilePaths["tabs"] -Raw
+        $StyleXamlContent = Get-Content -Path $FilePaths["Style"] -Raw
+        $MenuXamlContent = Get-Content -Path $FilePaths["menu"] -Raw
+        $ButtonsXamlContent = Get-Content -Path $FilePaths["buttons"] -Raw
+        $searchXamlContent = Get-Content -Path $FilePaths["search"] -Raw
+        $AboutWindowContent = Get-Content -Path $FilePaths["AboutWindow"] -Raw
 
-        # ORDER MATTERS (a replaced file may itself contain later placeholders) - same order as before
-        $replacements = [ordered]@{
-            '<!-- {{Tabs}} -->'        = (Get-Content -Path $FilePaths["tabs"] -Raw)
-            '<!-- {{Style}} -->'       = (Get-Content -Path $FilePaths["Style"] -Raw)
-            '<!-- {{menu}} -->'        = (Get-Content -Path $FilePaths["menu"] -Raw)
-            '<!-- {{buttons}} -->'     = (Get-Content -Path $FilePaths["buttons"] -Raw)
-            '<!-- {{catagory}} -->'    = ''   # was an undefined variable (always empty)
-            '<!-- {{search}} -->'      = (Get-Content -Path $FilePaths["search"] -Raw)
-            '<!-- {{Apps}} -->'        = ''   # Apps list is commented out in the original
-            '<!-- {{Tweaks}} -->'      = ''   # Tweaks list is commented out in the original
-            '<!-- {{Settings}} -->'    = $SettingsCheckboxes
-            '<!-- {{ThemesKeys}} -->'  = (GenerateThemesKeys)
-            '<!-- {{LocalesKeys}} -->' = (GenerateLocalesKeys)
-            '<!-- {{ThemesColors}} -->' = $ThemeFilesContent
-            '<!-- {{AboutWindow}} -->' = (Get-Content -Path $FilePaths["AboutWindow"] -Raw)
-        }
-        foreach ($key in $replacements.Keys) {
-            $MainXamlContent = $MainXamlContent -replace $key, $replacements[$key]
-        }
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{Tabs}} -->", $AppXamlContent
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{Style}} -->", $StyleXamlContent
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{menu}} -->", $MenuXamlContent
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{buttons}} -->", $ButtonsXamlContent
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{catagory}} -->", $CatagoryXamlContent
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{search}} -->", $searchXamlContent
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{Apps}} -->", $AppsCheckboxes 
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{Tweaks}} -->", $TweaksCheckboxes 
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{Settings}} -->", $SettingsCheckboxes 
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{ThemesKeys}} -->", (GenerateThemesKeys)
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{LocalesKeys}} -->", (GenerateLocalesKeys)
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{ThemesColors}} -->", $ThemeFilesContent 
+        $MainXamlContent = $MainXamlContent -replace "<!-- {{AboutWindow}} -->", $AboutWindowContent
 
         # Update Changelog
-        $xamlContent = ConvertTo-Xaml -text (Get-Content -Path $Changlog -Raw)
-        $ChanglogFilterd = $xamlContent.Replace("''", "'")
+        $ChanglogContent = Get-Content -Path $Changlog -Raw
+        $xamlContent = ConvertTo-Xaml -text $ChanglogContent
+        $ChanglogFilterd = $xamlContent -replace "''", "'"
 
+        # Replace placeholder
         $MainXamlContent = $MainXamlContent -replace "<!-- UpdateContent -->", $ChanglogFilterd
         $MainXamlContent = $MainXamlContent -replace "<!-- names -->", (NewCONTRIBUTOR)
 
         # Generate Click Event Handlers in Changelog
         GenerateClickEventHandlers
 
+        # Final output
         WriteToScript -Content "`$MainWindowXaml = @`"`n$MainXamlContent`n`"@"
+
     }
     catch {
         Write-Error "An error occurred while processing the XAML content: $($_.Exception.Message)"
         break
     }
-    WriteRegionEnd "WPF Main Window"
 
-    # ---- Load XAML ----
-    WriteRegionBegin "loadXmal"
+    WriteToScript -Content @"
+#===========================================================================
+#endregion End WPF Main Window
+#===========================================================================
+"@
+    WriteToScript -Content @"
+#===========================================================================
+#region Begin loadXmal
+#===========================================================================
+"@
     $XamlContent = Get-Content -Path $LoadXamlScript -Raw
     $XamlContent = $XamlContent -replace "#{ThemesSwitch}", (GenerateThemesSwitch)
     $XamlContent = $XamlContent -replace "#{LangagesSwitch}", (GenerateLanguageSwitch)
-    WriteToScript -Content $XamlContent
-    WriteRegionEnd "loadXmal"
 
-    # ---- Main ----
-    WriteRegionBegin "Main"
+    WriteToScript -Content $XamlContent = $XamlContent
+    WriteToScript -Content @"
+#===========================================================================
+#endregion End loadXmal
+#===========================================================================
+"@
+    WriteToScript -Content @"
+#===========================================================================
+#region Begin Main
+#===========================================================================
+"@
+    #ProcessDirectory -Directory $ScritsDirectory
     AddFileContentToScript -FilePath $MainScript
-    WriteRegionEnd "Main"
-
-    # ---- Single disk write (same encoding the old Out-File/Set-Content pipeline produced) ----
-    $encoding = [System.Text.UTF8Encoding]::new($PSVersionTable.PSVersion.Major -lt 6)   # BOM only on Windows PowerShell 5.1
-    $outPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputScript)
-    [System.IO.File]::WriteAllText($outPath, $OutBuffer.ToString(), $encoding)
+    WriteToScript -Content @"
+#===========================================================================
+#endregion End Main
+#===========================================================================
+"@
 
     Update-Readme
     Write-Host "`n✅ Build Successful.`n" -ForegroundColor Yellow
