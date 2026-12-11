@@ -20,6 +20,8 @@ jobs:
           fetch-depth: 0
 
       - name: Configure Git Identity
+        env:
+          GITLAB_EMAIL: ${{ secrets.GITLAB_EMAIL }}
         run: |
           git config --local user.name "Emad Adel"
           git config --local user.email "$GITLAB_EMAIL"
