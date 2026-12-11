@@ -19,6 +19,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Configure Git Identity
+        run: |
+          git config --local user.name "Emad Adel"
+          git config --local user.email "$GITLAB_EMAIL"
+
       - name: Push to GitLab
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
