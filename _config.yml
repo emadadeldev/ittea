@@ -1,4 +1,0 @@
-baseurl: "/ittea"
-
-plugins:
-  - jekyll-redirect-from
