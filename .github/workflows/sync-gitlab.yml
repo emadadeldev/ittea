@@ -24,5 +24,5 @@ jobs:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
           git push \
-            https://oauth2:${GITLAB_TOKEN}@gitlab.com/GITLAB_USERNAME/REPOSITORY.git \
+            https://oauth2:${GITLAB_TOKEN}@gitlab.com/emadadel/itt.git \
             HEAD:main
