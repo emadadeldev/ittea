@@ -1,20 +1,17 @@
 
-stages:
-  - deploy
+image: alpine:latest
 
-deploy-pages:
+pages:
   stage: deploy
 
   script:
     - mkdir -p public
-    - test -f itt.ps1
-    - cp itt.ps1 public/itt
+    - cp itt.ps1 public/itt.ps1
+    - test -s public/itt
+    - ls -lh public
 
-  pages: true
-
-  artifacts:
-    paths:
-      - public
+  pages:
+    publish: public
 
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
