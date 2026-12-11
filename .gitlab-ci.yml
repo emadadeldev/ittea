@@ -6,8 +6,7 @@ pages:
 
   script:
     - mkdir -p public
-    - cp itt.ps1 public/itt.ps1
-    - test -s public/itt
+    - cp -f itt.ps1 public/itt.ps1
     - ls -lh public
 
   pages:
