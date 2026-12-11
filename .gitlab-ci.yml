@@ -2,13 +2,19 @@
 stages:
   - deploy
 
-pages:
+deploy-pages:
   stage: deploy
+
   script:
     - mkdir -p public
+    - test -f itt.ps1
     - cp itt.ps1 public/itt
+
+  pages: true
+
   artifacts:
     paths:
       - public
+
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
