@@ -1,0 +1,28 @@
+
+name: Sync GitHub to GitLab
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout GitHub
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Push to GitLab
+        env:
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: |
+          git push \
+            https://oauth2:${GITLAB_TOKEN}@gitlab.com/GITLAB_USERNAME/REPOSITORY.git \
+            HEAD:main
