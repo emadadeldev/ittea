@@ -67,12 +67,15 @@ ITT (Install Tweaks Tool) included most Windows 10/11 Software and Tweaks
 irm https://raw.githubusercontent.com/emadadeldev/ittea/main/itt.ps1 | iex
 ```
 
-or
+Mirrors
+
+```
+irm emadadel.gitlab.io/itt | iex
+```
 
 ```
 irm bit.ly/ittco | iex
 ```
-
 
 ## Install apps from your saved .itt file
 
