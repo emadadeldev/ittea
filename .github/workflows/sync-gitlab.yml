@@ -1,3 +1,4 @@
+
 name: Sync GitHub to GitLab
 
 on:
@@ -18,17 +19,38 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Configure Git Identity
+      - name: Configure Git Signing
         env:
+          GITLAB_SIGNING_KEY: ${{ secrets.GITLAB_SIGNING_KEY }}
           GITLAB_EMAIL: ${{ secrets.GITLAB_EMAIL }}
         run: |
-          git config --local user.name "Emad Adel"
-          git config --local user.email "$GITLAB_EMAIL"
+          mkdir -p ~/.ssh
 
-      - name: Push to GitLab
+          printf '%s\n' "$GITLAB_SIGNING_KEY" > ~/.ssh/gitlab_signing
+          chmod 600 ~/.ssh/gitlab_signing
+
+          git config user.name "Emad Adel"
+          git config user.email "$GITLAB_EMAIL"
+
+      - name: Create Signed Commit and Push
         env:
           GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
         run: |
-          git push \
-            https://oauth2:${GITLAB_TOKEN}@gitlab.com/emadadel/itt.git \
-            HEAD:main
+          git remote add gitlab \
+            "https://oauth2:${GITLAB_TOKEN}@gitlab.com/emadadel/itt.git"
+
+          git fetch gitlab main
+
+          PARENT=$(git rev-parse FETCH_HEAD)
+          TREE=$(git rev-parse HEAD^{tree})
+
+          echo "Update" > /tmp/commit-message.txt
+
+          COMMIT=$(git \
+            -c gpg.format=ssh \
+            -c user.signingkey="$HOME/.ssh/gitlab_signing" \
+            commit-tree -S "$TREE" \
+            -p "$PARENT" \
+            -F /tmp/commit-message.txt)
+
+          git push gitlab "$COMMIT:refs/heads/main"
