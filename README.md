@@ -89,7 +89,7 @@ iex "& { $(irm bit.ly/ittco) } -i .\filename.itt"
 
 
 > [!CAUTION]  
-> **RUN THIS SCRIPT ONLY USING OFFICIAL COMMANDS FROM THIS [emadadeldev/ittea](https://github.com/emadadeldev/ittea) · [GitLab](https://gitlab.com/emadadel/itt) · [Codeberg](https://codeberg.org/emadadel/itt) [] REPOSITORY AND MIRRORS ONLY**  
+> **RUN THIS SCRIPT ONLY USING OFFICIAL COMMANDS FROM THIS [emadadeldev/ittea](https://github.com/emadadeldev/ittea) · [GitLab](https://gitlab.com/emadadel/itt) · [Codeberg](https://codeberg.org/emadadel/itt) REPOSITORY AND MIRRORS ONLY**  
 > **IT'S NOT PORTABLE, DO NOT DOWNLOAD OR RUN IT FROM ANY OTHER SOURCE!.**
 
 > [!NOTE]  
