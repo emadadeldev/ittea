@@ -7,9 +7,13 @@
 irm https://raw.githubusercontent.com/emadadeldev/ittea/main/itt.ps1 | iex
 ```
 
-**or**
+Mirrors
 
-```PowerShell
+```
+irm emadadel.gitlab.io/itt | iex
+```
+
+```
 irm bit.ly/ittco | iex
 ```
 
@@ -24,7 +28,7 @@ iex "& { $(irm bit.ly/ittco) } -i .\filename.itt"
 <br>
 
 > [!CAUTION]  
-> **RUN THIS SCRIPT ONLY USING OFFICIAL COMMANDS FROM THIS [emadadeldev/ittea](https://github.com/emadadeldev/ittea) REPOSITORY ONLY**  
+> **RUN THIS SCRIPT ONLY USING OFFICIAL COMMANDS FROM THIS [github.com/emadadeldev/ittea](https://github.com/emadadeldev/ittea) · [gitlab.com/emadadel/itt](https://gitlab.com/emadadel/itt) · [codeberg.org/emadadel/itt](https://codeberg.org/emadadel/itt) REPOSITORY AND MIRRORS ONLY**  
 > **IT'S NOT PORTABLE, DO NOT DOWNLOAD OR RUN IT FROM ANY OTHER SOURCE!.**
 
 > [!NOTE]  
