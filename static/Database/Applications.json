@@ -4298,5 +4298,15 @@
     "itt": "na",
     "category": "Media",
     "IsChecked": false
+  },
+  {
+    "Content": "Klakk",
+    "Description": "Play keyboard sounds while typing in Windows desktop apps.",
+    "choco": "klakk",
+    "scoop": "na",
+    "winget": "Klakk.Klakk",
+    "itt": "na",
+    "category": "Utilities",
+    "IsChecked": false
   }
 ]
