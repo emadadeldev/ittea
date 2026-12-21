@@ -107,24 +107,24 @@ function Download-Mthoed {
         "API [Choco/Winget/ITT]" {
 
             # choco input 
-                $choco = Read-Host "Enter Chocolatey package name"
+                $choco = Read-Host "Enter Chocolatey package id"
                 $choco = ($choco -replace "choco install", "" -replace ",,", ",").Trim()
                 if ($choco -eq "") { $choco = "na" }  # Set default value if empty
             # choco Prompt 
 
             # winget input
-                $winget = Read-Host "Enter winget package"
+                $winget = Read-Host "Enter Winget package id"
                 if ($winget -eq "") { $winget = "na" }  # Set default value if empty
                 $cleanedWinget = $winget -replace "winget install -e --id", "" -replace "\s+", ""
             # winget input
 
             # itt scoop 
-                $scoop = Read-Host "Enter scoop package name"
+                $scoop = Read-Host "Enter Scoop package id"
                 if ($scoop -eq "") { $scoop = "na" }  # Set default value if empty
             # itt scoop 
                  
             # itt input 
-                $itt = Read-Host "Enter itt package name"
+                $itt = Read-Host "Enter ITT package id"
                 if ($itt -eq "") { $itt = "na" }  # Set default value if empty
             # itt input 
 
