@@ -73,7 +73,6 @@ irm https://emadadeldev.github.io/ittea/itt.ps1 | iex
 
 Mirrors
 
-
 ```
 irm https://emadadeldev.gitlab.io/itt | iex
 ```
@@ -82,6 +81,7 @@ irm https://emadadeldev.gitlab.io/itt | iex
 irm bit.ly/ittco | iex
 ```
 
+<br>
 
 ## Install apps from your saved .itt file
 
