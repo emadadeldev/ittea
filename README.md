@@ -26,7 +26,7 @@
 ITT (Install Tweaks Tool) included most Windows 10/11 Software and Tweaks
 
 ![Usage](https://img.shields.io/endpoint?url=https://itt.emadadel4-a0a.workers.dev/count&style=flat-square)
-![Version](https://img.shields.io/badge/Version-26.12.11-blue?logo=git&logoColor=white&style=flat-square)
+![Version](https://img.shields.io/badge/Version-26.12.21-blue?logo=git&logoColor=white&style=flat-square)
 ![Script](https://img.shields.io/github/size/emadadeldev/ittea/itt.ps1?label=Script%20&logo=git&logoColor=white&style=flat-square)
 [![VirusTotal](https://img.shields.io/badge/VirusTotal-Clean-blue?logo=virustotal)](https://www.virustotal.com/gui/url/591b66d6e7206f7dafd53bef0b3bee4116914db6bbfe576078c591d603096a27)
 [![Discord](https://img.shields.io/badge/Discord-Join-2f80ed?logo=discord&logoColor=white&style=flat-square)](https://discord.com/invite/6HkJpAWpSM)
@@ -42,7 +42,7 @@ ITT (Install Tweaks Tool) included most Windows 10/11 Software and Tweaks
 [![Italian](https://flagcdn.com/w20/it.png)](/locales/it.csv)
 [![Hindi](https://flagcdn.com/w20/in.png)](/locales/hi.csv)
 
-###### 📦 430 Apps • ⚙️ 70 Tweaks • 🔧 17 Settings • 💬 116 Quote • 🌐 11 Localization
+###### 📦 431 Apps • ⚙️ 70 Tweaks • 🔧 17 Settings • 💬 116 Quote • 🌐 11 Localization
 
 </div>
 
@@ -67,15 +67,12 @@ ITT (Install Tweaks Tool) included most Windows 10/11 Software and Tweaks
 irm https://raw.githubusercontent.com/emadadeldev/ittea/main/itt.ps1 | iex
 ```
 
-Mirrors
-
-```
-irm emadadel.gitlab.io/itt | iex
-```
+or
 
 ```
 irm bit.ly/ittco | iex
 ```
+
 
 ## Install apps from your saved .itt file
 
