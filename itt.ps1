@@ -47,7 +47,7 @@ $itt = [Hashtable]::Synchronized(@{
 ProcessRunning = $false
 database       = @{}
 api            = $null
-version        = "26.12.1"
+version        = "26.12.21"
 registryPath   = "HKCU:\Software\ITT@emadadel"
 Theme          = "default"
 Date           = (Get-Date -Format "MM/dd/yyyy")
@@ -1829,6 +1829,15 @@ $itt['window'].FindName('date').text = '12/09/2026'.Trim()
 $itt['window'].FindName('yt').add_MouseLeftButtonDown({
 Start-Process('https://youtu.be/0kZFi6NT1gI')
 })
+$itt['window'].FindName('newsLink2').add_Click({
+Start-Process -FilePath 'https://codeberg.org/emadadel/itt'
+})
+$itt['window'].FindName('newsLink1').add_Click({
+Start-Process -FilePath 'https://gitlab.com/emadadel/itt/'
+})
+$itt['window'].FindName('newsLink0').add_Click({
+Start-Process -FilePath 'https://github.com/emadadeldev/ittea'
+})
 $storedDate = [datetime]::ParseExact($itt['window'].FindName('date').Text, 'MM/dd/yyyy', $null)
 $daysElapsed = (Get-Date) - $storedDate
 if ($daysElapsed.Days -lt 1)
@@ -2557,24 +2566,24 @@ AutoReverse="True"/>
 <x:String x:Key="SubText">I am not a hero</x:String>
 </ResourceDictionary>
 <ResourceDictionary x:Key="Light">
-<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#ffffff"/>
-<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#f6f8fa"/>
-<SolidColorBrush x:Key="PrimaryTextColor" Color="#24292e"/>
-<SolidColorBrush x:Key="SecondaryTextColor" Color="#57606a"/>
+<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#F2F0E3"/>
+<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#FBFAF4"/>
+<SolidColorBrush x:Key="PrimaryTextColor" Color="#2E2E2E"/>
+<SolidColorBrush x:Key="SecondaryTextColor" Color="#64645D"/>
 <SolidColorBrush x:Key="SecondaryTextColor2" Color="white"/>
-<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#0969da"/>
-<SolidColorBrush x:Key="ButtonHighlightColor" Color="#218bff"/>
-<SolidColorBrush x:Key="ButtonBorderColor" Color="#0969da"/>
-<SolidColorBrush x:Key="BorderBrushColor" Color="#d0d7de"/>
-<SolidColorBrush x:Key="Label" Color="#d8e0e7"/>
-<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#d0d7de"/>
-<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#f6f8fa"/>
+<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#72968A"/>
+<SolidColorBrush x:Key="ButtonHighlightColor" Color="#55796E"/>
+<SolidColorBrush x:Key="ButtonBorderColor" Color="#8FA99D"/>
+<SolidColorBrush x:Key="BorderBrushColor" Color="#D1CFC0"/>
+<SolidColorBrush x:Key="LabelColor" Color="#E8E6DC"/>
+<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#D1CFC0"/>
+<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#F2F0E3"/>
 <SolidColorBrush x:Key="ToggleSwitchEnableColor" Color="white"/>
-<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="black"/>
-<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#d0d7de"/>
-<SolidColorBrush x:Key="itemColor1" Color="#f6f8fa"/>
-<SolidColorBrush x:Key="itemColor2" Color="#ebf0f4"/>
-<SolidColorBrush x:Key="logo" Color="black"/>
+<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="#2E2E2E"/>
+<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#C7C4B5"/>
+<SolidColorBrush x:Key="itemColor1" Color="#FBFAF4"/>
+<SolidColorBrush x:Key="itemColor2" Color="#F2F0E3"/>
+<SolidColorBrush x:Key="logo" Color="#2E2E2E"/>
 <ImageBrush x:Key="BackgroundImage" ImageSource="{x:Null}" Stretch="UniformToFill"/>
 <x:String x:Key="SubText">Install Tweaks Tool</x:String>
 </ResourceDictionary>
@@ -2706,61 +2715,61 @@ HorizontalAlignment="Left" VerticalAlignment="Center"/>
 </StackPanel>
 <Grid Grid.Row="1" Background="Transparent" Margin="25,0,0,0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
 <ScrollViewer Name="ScrollViewer" VerticalScrollBarVisibility="Auto">
-<StackPanel><TextBlock Text='🔗 Offical Repositories' FontSize='20' Padding='10 25 0 20' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<StackPanel><TextBlock FontSize='20' Padding='10 25 0 20' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='🔗 Offical Repositories'/></TextBlock>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Main: https://github.com/emadadeldev/ittea' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Main: '/><Hyperlink x:Name='newsLink0' NavigateUri='https://github.com/emadadeldev/ittea' Cursor='Hand'>https://github.com/emadadeldev/ittea</Hyperlink></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Backup: https://gitlab.com/emadadel/itt/' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Backup: '/><Hyperlink x:Name='newsLink1' NavigateUri='https://gitlab.com/emadadel/itt/' Cursor='Hand'>https://gitlab.com/emadadel/itt/</Hyperlink></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Backup2: https://codeberg.org/emadadel/itt' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Backup2: '/><Hyperlink x:Name='newsLink2' NavigateUri='https://codeberg.org/emadadel/itt' Cursor='Hand'>https://codeberg.org/emadadel/itt</Hyperlink></TextBlock>
 </StackPanel>
-<TextBlock Text='▶️ Watch a demo' FontSize='20' Padding='10 25 0 20' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock FontSize='20' Padding='10 25 0 20' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='▶️ Watch a demo'/></TextBlock>
 <Image x:Name='yt' Cursor='Hand' ToolTip='Click to visit' Margin='15,0,0,15' Height='Auto' Width='388' HorizontalAlignment='Left'>
 <Image.Source>
 <BitmapImage UriSource='https://img.youtube.com/vi/0kZFi6NT1gI/maxresdefault.jpg' CacheOption='OnLoad'/>
 </Image.Source>
 </Image>
-<TextBlock Text='Keyboard Shortcuts' FontSize='20' Padding='10 25 0 20' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock FontSize='20' Padding='10 25 0 20' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='Keyboard Shortcuts'/></TextBlock>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+A: Clear category filter.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+A: Clear category filter.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+F: toggle search mode.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+F: toggle search mode.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+Q: Switch to Apps.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+Q: Switch to Apps.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+W: Switch to Tweaks.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+W: Switch to Tweaks.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+E: Switch to Settings.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+E: Switch to Settings.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+S: Install selected Apps/Tweaks.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+S: Install selected Apps/Tweaks.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Shift+S: Save selected.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Shift+S: Save selected.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Shift+D: Load save file.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Shift+D: Load save file.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Shift+P: Open Choco folder.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Shift+P: Open Choco folder.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Shift+T: Open ITT folder.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Shift+T: Open ITT folder.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Shift+Q: Restore point.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Shift+Q: Restore point.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Shift+I: ITT Shortcut.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Shift+I: ITT Shortcut.'/></TextBlock>
 </StackPanel>
 <StackPanel Orientation='Vertical'>
-<TextBlock Text='• Ctrl+G: Close application.' Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'/>
+<TextBlock Padding='35,0,0,0' FontSize='15' HorizontalAlignment='Left' Width='Auto' Height='Auto' Foreground='{DynamicResource PrimaryTextColor}' TextWrapping='Wrap'><Run Text='• Ctrl+G: Close application.'/></TextBlock>
 </StackPanel>
 </StackPanel>
 </ScrollViewer>
@@ -2887,27 +2896,26 @@ HorizontalAlignment="Left" VerticalAlignment="Center"/>
 </ComboBoxItem>
 </ComboBox>
 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-<Grid HorizontalAlignment="Center" Margin="10">
+<Grid Margin="10">
 <ItemsControl Name="AppsListView">
 <ItemsControl.ItemsPanel>
 <ItemsPanelTemplate>
-<WrapPanel IsItemsHost="True"
+<WrapPanel IsItemsHost="True" Orientation="Horizontal"
 Margin="5"
-HorizontalAlignment="Center"
-/>
+HorizontalAlignment="Stretch"/>
 </ItemsPanelTemplate>
 </ItemsControl.ItemsPanel>
 <ItemsControl.ItemTemplate>
 <DataTemplate>
 <CheckBox IsChecked="{Binding IsChecked}"
 ToolTip="{Binding Description}"
+Width="280"
 Margin="5">
-<StackPanel Orientation="Horizontal">
 <TextBlock Text="{Binding Content}"
 VerticalAlignment="Center"
 FontSize="14"
+TextWrapping="Wrap"
 FontWeight="SemiBold"/>
-</StackPanel>
 </CheckBox>
 </DataTemplate>
 </ItemsControl.ItemTemplate>
@@ -2981,43 +2989,29 @@ FontWeight="SemiBold"/>
 </ComboBoxItem>
 </ComboBox>
 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-<Grid HorizontalAlignment="Center" Margin="10">
+<Grid Margin="10">
 <ItemsControl Name="TweaksListView">
 <ItemsControl.ItemsPanel>
 <ItemsPanelTemplate>
-<WrapPanel IsItemsHost="True"
+<WrapPanel IsItemsHost="True" Orientation="Horizontal"
 Margin="5"
-HorizontalAlignment="Center"
-/>
+HorizontalAlignment="Stretch"/>
 </ItemsPanelTemplate>
 </ItemsControl.ItemsPanel>
 <ItemsControl.ItemTemplate>
 <DataTemplate>
-<Border Background="{DynamicResource PrimaryBackgroundColor}"
-CornerRadius="5"
-Padding="5"
-Margin="0"
-BorderBrush="{DynamicResource BorderBrushColor}"
-BorderThickness="0">
-<StackPanel>
-<CheckBox
-IsChecked="{Binding IsChecked}"
+<CheckBox IsChecked="{Binding IsChecked}"
 ToolTip="{Binding Description}"
-HorizontalContentAlignment="Stretch">
-<StackPanel Orientation="Horizontal">
-<TextBlock Text="{Binding Content}"
-FontSize="14"
-FontWeight="SemiBold"/>
-<TextBlock Text=" "
-FontSize="14"
-FontWeight="SemiBold"/>
-<TextBlock Text="{Binding Requires}"
-FontSize="14"
-FontWeight="SemiBold"/>
-</StackPanel>
+Width="280"
+Margin="5">
+<TextBlock FontSize="14"
+TextWrapping="Wrap"
+FontWeight="SemiBold">
+<Run Text="{Binding Content}"/>
+<Run Text=" "/>
+<Run Text="{Binding Requires}"/>
+</TextBlock>
 </CheckBox>
-</StackPanel>
-</Border>
 </DataTemplate>
 </ItemsControl.ItemTemplate>
 </ItemsControl>
@@ -3041,53 +3035,37 @@ FontWeight="SemiBold"/>
 </ItemsPanelTemplate>
 </ListView.ItemsPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Show file extensions" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="Showfileextensions" ToolTip="Show file extensions in Windows displays the suffix at the end of file names like .txt .jpg .exe"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Show Super Hidden" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="ShowSuperHidden" ToolTip="Show Super Hidden displays files and folders"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Dark Mode" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="DarkMode" ToolTip="Dark Mode is a setting that changes the screen to darker colors reducing eye strain and saving battery life on OLED screens"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="NumLook" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="NumLook" ToolTip="Toggle the Num Lock key state when your computer starts"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Sticky Keys" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="StickyKeys" ToolTip="Sticky keys is an accessibility feature of some graphical user interfaces which assists users who have physical disabilities"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Mouse Acceleration" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="MouseAcceleration" ToolTip="Cursor movement is affected by the speed of your physical mouse movements"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="End Task On Taskbar Windows 11" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="EndTaskOnTaskbarWindows11" ToolTip="End task when right clicking a program in the taskbar"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Clear Page File At Shutdown" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="ClearPageFileAtShutdown" ToolTip="Removes sensitive data stored in virtual memory when the system shuts down"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Auto End Tasks" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="AutoEndTasks" ToolTip="Automatically end tasks that are not responding"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Performance Options" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="PerformanceOptions" ToolTip="Adjust for best performance"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Launch To This PC" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="LaunchToThisPC" ToolTip="File Explorer open directly to This PC"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Disable Automatic Driver Installation" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="DisableAutomaticDriverInstallation" ToolTip="Automatically downloading and installing drivers"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Always show icons never Thumbnail" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="AlwaysshowiconsneverThumbnail" ToolTip="Show icons in the file explorer instead of thumbnails"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Windows Sandbox" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="WindowsSandbox" ToolTip="Windows Sandbox is a feature that allows you to run a sandboxed version of Windows"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Windows Subsystem for Linux" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="WindowsSubsystemforLinux" ToolTip="Windows Subsystem for Linux is an optional feature of Windows that allows Linux programs to run natively on Windows without the need for a separate virtual machine or dual booting"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="HyperV Virtualization" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="HyperVVirtualization" ToolTip="HyperV is a hardware virtualization product developed by Microsoft that allows users to create and manage virtual machines"/>
-</StackPanel>
-<StackPanel Orientation="Vertical" Margin="0">
+</StackPanel>        <StackPanel Orientation="Vertical" Margin="0">
 <CheckBox Content="Enable Auto Tray" FontSize="15" Margin="5,8,0,15" Tag="" Style="{StaticResource ToggleSwitchStyle}" Name="EnableAutoTray" ToolTip="Enables all tray icons"/>
 </StackPanel>
 </ListView>
