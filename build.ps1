@@ -24,6 +24,8 @@ param (
 # Initializeialize synchronized hashtable
 $itt = [Hashtable]::Synchronized(@{})
 $global:imageLinkMap = @{}
+$global:hyperlinkMap = @{}
+$global:hyperlinkCounter = 0
 $global:TitleContent = ""
 $global:DateContent = ""
 
@@ -349,6 +351,47 @@ function NewCONTRIBUTOR {
 
 }
 # Generate Changelog Window Content from CHANGELOG.md
+function ConvertTo-XamlInlines {
+    param ([string]$Text)
+
+    $pattern = '\[(?<label>[^\]]+)\]\((?<markdownUrl>https?://[^)\s]+)\)|(?<bareUrl>https?://[^\s<]+)'
+    $builder = [System.Text.StringBuilder]::new()
+    $position = 0
+
+    foreach ($match in [regex]::Matches($Text, $pattern)) {
+        if ($match.Index -gt $position) {
+            $plainText = [System.Security.SecurityElement]::Escape($Text.Substring($position, $match.Index - $position))
+            $null = $builder.Append("<Run Text=''$plainText''/>")
+        }
+
+        if ($match.Groups['markdownUrl'].Success) {
+            $url = $match.Groups['markdownUrl'].Value
+            $label = $match.Groups['label'].Value
+            $position = $match.Index + $match.Length
+        }
+        else {
+            $rawUrl = $match.Groups['bareUrl'].Value
+            $url = $rawUrl.TrimEnd([char[]]@('.', ',', ';', ':', '!', '?', ')', ']', '}'))
+            $label = $url
+            $position = $match.Index + $url.Length
+        }
+
+        $linkName = "newsLink$global:hyperlinkCounter"
+        $global:hyperlinkCounter++
+        $global:hyperlinkMap[$linkName] = $url
+        $escapedUrl = [System.Security.SecurityElement]::Escape($url)
+        $escapedLabel = [System.Security.SecurityElement]::Escape($label)
+        $null = $builder.Append("<Hyperlink x:Name=''$linkName'' NavigateUri=''$escapedUrl'' Cursor=''Hand''>$escapedLabel</Hyperlink>")
+    }
+
+    if ($position -lt $Text.Length) {
+        $plainText = [System.Security.SecurityElement]::Escape($Text.Substring($position))
+        $null = $builder.Append("<Run Text=''$plainText''/>")
+    }
+
+    return $builder.ToString()
+}
+
 function ConvertTo-Xaml {
     param (
         [string]$text,
@@ -382,19 +425,22 @@ function ConvertTo-Xaml {
             # Headline
             "^# (.+)" {
                 $Headline = $matches[1].Trim()  
-                $xaml += "<TextBlock Text=''$Headline'' FontSize=''$HeadlineFontSize'' Padding=''10 25 0 20'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''/>`n" 
+                $inlines = ConvertTo-XamlInlines -Text $Headline
+                $xaml += "<TextBlock FontSize=''$HeadlineFontSize'' Padding=''10 25 0 20'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''>$inlines</TextBlock>`n"
             }
             ### Description
             "^### (.+)" {
-                $text = $matches[1].Trim()
-                $xaml += "<TextBlock Text=''$Description'' FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Padding=''10 0 0 10'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap'' MaxWidth=''500''/>`n"
+                $Description = $matches[1].Trim()
+                $inlines = ConvertTo-XamlInlines -Text $Description
+                $xaml += "<TextBlock FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Padding=''10 0 0 10'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap'' MaxWidth=''500''>$inlines</TextBlock>`n"
             }
             # - Lists
             "^- (.+)" {
-                $List = $matches[1].Trim()  
+                $List = "• $($matches[1].Trim())"
+                $inlines = ConvertTo-XamlInlines -Text $List
                 $xaml += "
                 <StackPanel Orientation=''Vertical''>
-                    <TextBlock Text=''• $List'' Padding=''35,0,0,0'' FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Width=''Auto'' Height=''Auto'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''/>
+                    <TextBlock Padding=''35,0,0,0'' FontSize=''$DescriptionFontSize'' HorizontalAlignment=''Left'' Width=''Auto'' Height=''Auto'' Foreground=''{DynamicResource PrimaryTextColor}'' TextWrapping=''Wrap''>$inlines</TextBlock>
                 </StackPanel>
                 `n" 
             }
@@ -518,10 +564,20 @@ function GenerateClickEventHandlers {
             # Get the URL corresponding to the current image link name
             $url = $imageLinkMap[$name]
             # Append a mouse click event handler for each image link
-            $EventHandler += 
+            $EventHandler +=
             "
             `$itt['window'].FindName('$name').add_MouseLeftButtonDown({
                     Start-Process('$url')
+                })
+            `
+            "
+        }
+        foreach ($name in $global:hyperlinkMap.Keys) {
+            $url = $global:hyperlinkMap[$name].Replace("'", "''")
+            $EventHandler +=
+            "
+            `$itt['window'].FindName('$name').add_Click({
+                    Start-Process -FilePath '$url'
                 })
             `
             "
