@@ -162,10 +162,9 @@
                    <ItemsControl Name="AppsListView">
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel IsItemsHost="True"
-                                        Margin="5"
-                                        HorizontalAlignment="Center"
-                                        />
+                                <UniformGrid IsItemsHost="True" Columns="3"
+                                            Margin="5"
+                                            HorizontalAlignment="Stretch"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
 
@@ -179,6 +178,7 @@
                                         <TextBlock Text="{Binding Content}"
                                                 VerticalAlignment="Center"
                                                 FontSize="14"
+                                                TextWrapping="Wrap"
                                                 FontWeight="SemiBold"/>
                                     </StackPanel>
                                     
@@ -270,10 +270,9 @@
 
                         <ItemsControl.ItemsPanel>
                             <ItemsPanelTemplate>
-                                <WrapPanel IsItemsHost="True"
-                                        Margin="5"
-                                        HorizontalAlignment="Center"
-                                        />
+                                <UniformGrid IsItemsHost="True" Columns="3"
+                                            Margin="5"
+                                            HorizontalAlignment="Stretch"/>
                             </ItemsPanelTemplate>
                         </ItemsControl.ItemsPanel>
 
@@ -295,10 +294,12 @@
                                             <StackPanel Orientation="Horizontal">
                                                 <TextBlock Text="{Binding Content}"
                                                         FontSize="14"
+                                                        TextWrapping="Wrap"
                                                         FontWeight="SemiBold"/>
 
                                                 <TextBlock Text=" "
                                                         FontSize="14"
+                                                        TextWrapping="Wrap"
                                                         FontWeight="SemiBold"/>
 
                                                 <TextBlock Text="{Binding Requires}"
