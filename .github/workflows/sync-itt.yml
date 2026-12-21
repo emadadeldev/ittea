@@ -1,69 +1,37 @@
 
-name: Sync ITT to GitHub Pages
+name: Sync ITT
 
 on:
   push:
     branches:
       - main
-    paths:
-      - 'itt.ps1'
-
-  workflow_dispatch:
 
 permissions:
   contents: write
-
-concurrency:
-  group: sync-itt
-  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout gh-page
+      - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          ref: gh-page
           fetch-depth: 0
-          persist-credentials: true
 
-      - name: Fetch and copy ITT
-        shell: bash
+      - name: Copy itt.ps1 to gh-page
         run: |
-          set -e
-
-          git fetch origin main
-          git show origin/main:itt.ps1 > itt.ps1
-
-          test -s itt.ps1
-
-          echo "Copied file:"
-          ls -lh itt.ps1
-
-      - name: Commit and push
-        shell: bash
-        run: |
-          set -e
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add -f itt.ps1
-
-          if git diff --cached --quiet; then
-            echo "No changes detected."
-          else
-            git commit -m "Sync itt.ps1 from main"
-          fi
-
-          git push origin HEAD:gh-page
-
-      - name: Verify remote branch
-        run: |
           git fetch origin gh-page
 
-          git cat-file -e origin/gh-page:itt.ps1
+          git checkout gh-page
+          git checkout main -- itt.ps1
 
-          echo "SUCCESS: itt.ps1 exists in gh-page root."
+          git add itt.ps1
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync itt.ps1 from main"
+            git push origin gh-page
+          fi
