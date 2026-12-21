@@ -6,7 +6,7 @@ on:
     branches:
       - main
     paths:
-      - 'itt.ps1'
+      - itt.ps1
   workflow_dispatch:
 
 permissions:
@@ -15,11 +15,11 @@ permissions:
   id-token: write
 
 concurrency:
-  group: itt-pages
+  group: pages
   cancel-in-progress: true
 
 jobs:
-  sync-and-deploy:
+  deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -34,33 +34,31 @@ jobs:
         with:
           ref: gh-page
           path: site
-          token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Create public and copy file
+      - name: Create public and copy
         run: |
           mkdir -p site/public
           cp source/itt.ps1 site/public/itt.ps1
 
-      - name: Commit and push
+      - name: Commit changes
         run: |
           cd site
-
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/
+          git add -f public/itt.ps1
 
           if ! git diff --cached --quiet; then
-            git commit -m "Auto update ITT Pages"
-            git push origin gh-page
+            git commit -m "Update public/itt.ps1"
+            git push origin HEAD:gh-page
           fi
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload Pages artifact
+      - name: Upload public
         uses: actions/upload-pages-artifact@v3
         with:
           path: site/public
 
-      - name: Deploy Pages
+      - name: Deploy
         uses: actions/deploy-pages@v4
