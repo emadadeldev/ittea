@@ -7,7 +7,6 @@ on:
       - main
     paths:
       - 'itt.ps1'
-
   workflow_dispatch:
 
 permissions:
@@ -23,10 +22,6 @@ jobs:
   sync-and-deploy:
     runs-on: ubuntu-latest
 
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -41,35 +36,32 @@ jobs:
           path: site
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Copy itt.ps1
+      - name: Create public and copy file
         run: |
           mkdir -p site/public
           cp source/itt.ps1 site/public/itt.ps1
 
-      - name: Commit and Push
+      - name: Commit and push
         run: |
           cd site
 
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add public/itt.ps1
+          git add public/
 
           if ! git diff --cached --quiet; then
-            git commit -m "Update itt.ps1 from main"
+            git commit -m "Auto update ITT Pages"
             git push origin gh-page
-          else
-            echo "No changes detected."
           fi
 
-      - name: Configure GitHub Pages
+      - name: Configure Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload public folder
+      - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: site/public
 
-      - name: Deploy GitHub Pages
-        id: deployment
+      - name: Deploy Pages
         uses: actions/deploy-pages@v4
