@@ -15,7 +15,7 @@ function Install-Dependencies {
             {
                 try {
                     # Check for updates
-                    $currentVersion = (itt.exe -ver)
+                    $currentVersion = (itt.exe -ver).Trim()
                     $installerPath = "$env:TEMP\installer.msi"
                     $latestReleaseApi = "https://api.github.com/repos/emadadeldev/bin/releases/latest"
                     $latestVersion = (Invoke-RestMethod -Uri $latestReleaseApi).tag_name
