@@ -41,7 +41,8 @@ ITT (Install Tweaks Tool) included most Windows 10/11 Software and Tweaks
 [![Spanish](https://flagcdn.com/w20/es.png)](/locales/es.csv)
 [![Italian](https://flagcdn.com/w20/it.png)](/locales/it.csv)
 [![Hindi](https://flagcdn.com/w20/in.png)](/locales/hi.csv)
-[![Portuguese (Brazil)](https://flagcdn.com/w20/br.png)](/locales/pt.csv)
+[![Portuguese (Brazil)](https://flagcdn.com/w20/br.png)](/locales/pt-BR.csv)
+[![Japanese](https://flagcdn.com/w20/jp.png)](/locales/ja-JP.csv)
 
 ###### 📦 #{a} Apps • ⚙️ #{t} Tweaks • 🔧 #{s} Settings • 💬 #{q} Quote • 🌐 #{l} Localization
 
