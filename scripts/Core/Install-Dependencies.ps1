@@ -21,10 +21,10 @@ function Install-Dependencies {
                     $latestVersion = (Invoke-RestMethod -Uri $latestReleaseApi).tag_name
                     if ($latestVersion -eq $currentVersion) {return}
                     # Write-Host "New version available: $latestVersion. Updating..."
-                    Invoke-WebRequest "https://github.com/emadadeldev/bin/releases/latest/download/installer.msi" -OutFile $installerPath
+                    Invoke-WebRequest "https://github.com/emadadeldev/bin/releases/latest/download/ITT Package Manager.msi" -OutFile $installerPath
                     Start-Process msiexec.exe -ArgumentList "/i `"$installerPath`" /q" -NoNewWindow -Wait
                     Write-Host "Updated to version $latestVersion successfully."
-                    # Remove-Item -Path $installerPath -Force
+                    Remove-Item -Path $installerPath -Force
                 }
                 catch {
                     Add-Log -Message "$_" -Level "error"
