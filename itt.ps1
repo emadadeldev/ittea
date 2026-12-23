@@ -2573,24 +2573,24 @@ AutoReverse="True"/>
 <x:String x:Key="SubText">I am not a hero</x:String>
 </ResourceDictionary>
 <ResourceDictionary x:Key="Light">
-<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#F2F0E3"/>
-<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#FBFAF4"/>
-<SolidColorBrush x:Key="PrimaryTextColor" Color="#2E2E2E"/>
-<SolidColorBrush x:Key="SecondaryTextColor" Color="#64645D"/>
+<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#ffffff"/>
+<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#f6f8fa"/>
+<SolidColorBrush x:Key="PrimaryTextColor" Color="#24292e"/>
+<SolidColorBrush x:Key="SecondaryTextColor" Color="#57606a"/>
 <SolidColorBrush x:Key="SecondaryTextColor2" Color="white"/>
-<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#72968A"/>
-<SolidColorBrush x:Key="ButtonHighlightColor" Color="#55796E"/>
-<SolidColorBrush x:Key="ButtonBorderColor" Color="#8FA99D"/>
-<SolidColorBrush x:Key="BorderBrushColor" Color="#D1CFC0"/>
-<SolidColorBrush x:Key="LabelColor" Color="#E8E6DC"/>
-<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#D1CFC0"/>
-<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#F2F0E3"/>
+<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#0969da"/>
+<SolidColorBrush x:Key="ButtonHighlightColor" Color="#218bff"/>
+<SolidColorBrush x:Key="ButtonBorderColor" Color="#0969da"/>
+<SolidColorBrush x:Key="BorderBrushColor" Color="#d0d7de"/>
+<SolidColorBrush x:Key="Label" Color="#d8e0e7"/>
+<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#d0d7de"/>
+<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#f6f8fa"/>
 <SolidColorBrush x:Key="ToggleSwitchEnableColor" Color="white"/>
-<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="#2E2E2E"/>
-<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#C7C4B5"/>
-<SolidColorBrush x:Key="itemColor1" Color="#FBFAF4"/>
-<SolidColorBrush x:Key="itemColor2" Color="#F2F0E3"/>
-<SolidColorBrush x:Key="logo" Color="#2E2E2E"/>
+<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="black"/>
+<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#d0d7de"/>
+<SolidColorBrush x:Key="itemColor1" Color="#f6f8fa"/>
+<SolidColorBrush x:Key="itemColor2" Color="#ebf0f4"/>
+<SolidColorBrush x:Key="logo" Color="black"/>
 <ImageBrush x:Key="BackgroundImage" ImageSource="{x:Null}" Stretch="UniformToFill"/>
 <x:String x:Key="SubText">Install Tweaks Tool</x:String>
 </ResourceDictionary>
