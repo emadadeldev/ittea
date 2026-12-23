@@ -685,19 +685,20 @@ switch ($PKGMan)
 "itt" {
 if (-not (Get-Command itt -ErrorAction SilentlyContinue))
 {
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/emadadeldev/bin/refs/heads/main/install.ps1')) *> $null
+Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; Invoke-Expression ((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/emadadeldev/itt-bin/refs/heads/main/install.ps1')) *> $null
 }
 else
 {
 try {
 $currentVersion = (itt.exe -ver)
-$installerPath = "$env:TEMP\installer.msi"
-$latestReleaseApi = "https://api.github.com/repos/emadadeldev/bin/releases/latest"
+$installerPath = "$env:TEMP\ITT.Package.Manager.msi"
+$latestReleaseApi = "https://api.github.com/repos/emadadeldev/itt-bin/releases/latest"
 $latestVersion = (Invoke-RestMethod -Uri $latestReleaseApi).tag_name
 if ($latestVersion -eq $currentVersion) {return}
-Invoke-WebRequest "https://github.com/emadadeldev/bin/releases/latest/download/installer.msi" -OutFile $installerPath
+Invoke-WebRequest "https://github.com/emadadeldev/itt-bin/releases/latest/download/ITT.Package.Manager.msi" -OutFile $installerPath
 Start-Process msiexec.exe -ArgumentList "/i `"$installerPath`" /q" -NoNewWindow -Wait
 Write-Host "Updated to version $latestVersion successfully."
+Remove-Item -Path $installerPath -Force
 }
 catch {
 Add-Log -Message "$_" -Level "error"
