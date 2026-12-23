@@ -1857,7 +1857,7 @@ $MainWindowXaml = @"
 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
 x:Name="Window" Title="Install Tweaks Tool"
 WindowStartupLocation="CenterScreen" Background="{DynamicResource PrimaryBackgroundColor}"
-Width="1024" Height="700" MinHeight="600" MinWidth="800"
+Width="1100" Height="750" MinWidth="850" MinHeight="600"
 ShowInTaskbar="True"
 FlowDirection="{Binding FlowDirection, TargetNullValue=LeftToRight}"
 TextOptions.TextFormattingMode="Ideal" TextOptions.TextRenderingMode="Auto"
@@ -1975,7 +1975,7 @@ ContentSource="Content"/>
 Background="{TemplateBinding Background}"
 BorderBrush="{TemplateBinding BorderBrush}"
 BorderThickness="{TemplateBinding BorderThickness}"
-CornerRadius="5"
+CornerRadius="8"
 Padding="{TemplateBinding Padding}">
 <ContentPresenter
 HorizontalAlignment="Stretch"
@@ -2552,24 +2552,24 @@ AutoReverse="True"/>
 <x:String x:Key="SubText">Install Tweaks Tool</x:String>
 </ResourceDictionary>
 <ResourceDictionary x:Key="DarkKnight">
-<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#0a0a0a"/>
-<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#121212"/>
-<SolidColorBrush x:Key="PrimaryTextColor" Color="#d1d5db"/>
-<SolidColorBrush x:Key="SecondaryTextColor" Color="#999999"/>
-<SolidColorBrush x:Key="SecondaryTextColor2" Color="white"/>
-<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#0366d6"/>
-<SolidColorBrush x:Key="ButtonHighlightColor" Color="#0366d6"/>
-<SolidColorBrush x:Key="ButtonBorderColor" Color="#ff0000"/>
-<SolidColorBrush x:Key="BorderBrushColor" Color="#444c56"/>
-<SolidColorBrush x:Key="LabelColor" Color="#2a2a2a"/>
-<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#1a1a1a"/>
-<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#0f0f0f"/>
-<SolidColorBrush x:Key="ToggleSwitchEnableColor" Color="white"/>
-<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="white"/>
-<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#444444"/>
-<SolidColorBrush x:Key="itemColor1" Color="#CC141414"/>
-<SolidColorBrush x:Key="itemColor2" Color="#991C1C1C"/>
-<SolidColorBrush x:Key="logo" Color="White"/>
+<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#000000"/>
+<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#080808"/>
+<SolidColorBrush x:Key="PrimaryTextColor" Color="#E5E5E5"/>
+<SolidColorBrush x:Key="SecondaryTextColor" Color="#8A8A8A"/>
+<SolidColorBrush x:Key="SecondaryTextColor2" Color="#FFFFFF"/>
+<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#702C35"/>
+<SolidColorBrush x:Key="ButtonHighlightColor" Color="#8C3540"/>
+<SolidColorBrush x:Key="ButtonBorderColor" Color="#A34A54"/>
+<SolidColorBrush x:Key="BorderBrushColor" Color="#242424"/>
+<SolidColorBrush x:Key="LabelColor" Color="#101010"/>
+<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#151515"/>
+<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#000000"/>
+<SolidColorBrush x:Key="ToggleSwitchEnableColor" Color="#FFFFFF"/>
+<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="#777777"/>
+<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#292929"/>
+<SolidColorBrush x:Key="itemColor1" Color="#080808"/>
+<SolidColorBrush x:Key="itemColor2" Color="#111111"/>
+<SolidColorBrush x:Key="logo" Color="#FFFFFF"/>
 <x:String x:Key="SubText">I am not a hero</x:String>
 </ResourceDictionary>
 <ResourceDictionary x:Key="Light">
@@ -2595,24 +2595,24 @@ AutoReverse="True"/>
 <x:String x:Key="SubText">Install Tweaks Tool</x:String>
 </ResourceDictionary>
 <ResourceDictionary x:Key="Palestine">
-<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="black"/>
-<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="black"/>
-<SolidColorBrush x:Key="PrimaryTextColor" Color="#d1d5db"/>
+<SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#000000"/>
+<SolidColorBrush x:Key="SecondaryPrimaryBackgroundColor" Color="#090909"/>
+<SolidColorBrush x:Key="PrimaryTextColor" Color="#E5E7EB"/>
 <SolidColorBrush x:Key="SecondaryTextColor" Color="#999999"/>
-<SolidColorBrush x:Key="SecondaryTextColor2" Color="white"/>
-<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#00B583"/>
-<SolidColorBrush x:Key="ButtonHighlightColor" Color="#00B583"/>
-<SolidColorBrush x:Key="ButtonBorderColor" Color="#007A3D"/>
-<SolidColorBrush x:Key="BorderBrushColor" Color="#30363D"/>
-<SolidColorBrush x:Key="LabelColor" Color="#444444"/>
-<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#202020"/>
-<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#2b2b2b"/>
-<SolidColorBrush x:Key="ToggleSwitchEnableColor" Color="white"/>
-<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="white"/>
-<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#777777"/>
-<SolidColorBrush x:Key="itemColor1" Color="#CC000000"/>
-<SolidColorBrush x:Key="itemColor2" Color="#99000002"/>
-<SolidColorBrush x:Key="logo" Color="White"/>
+<SolidColorBrush x:Key="SecondaryTextColor2" Color="#FFFFFF"/>
+<SolidColorBrush x:Key="PrimaryButtonBackground" Color="#087A50"/>
+<SolidColorBrush x:Key="ButtonHighlightColor" Color="#0B9563"/>
+<SolidColorBrush x:Key="ButtonBorderColor" Color="#B8323E"/>
+<SolidColorBrush x:Key="BorderBrushColor" Color="#252525"/>
+<SolidColorBrush x:Key="LabelColor" Color="#141414"/>
+<SolidColorBrush x:Key="ToggleSwitchBackgroundColor" Color="#181818"/>
+<SolidColorBrush x:Key="ToggleSwitchForegroundColor" Color="#000000"/>
+<SolidColorBrush x:Key="ToggleSwitchEnableColor" Color="#FFFFFF"/>
+<SolidColorBrush x:Key="ToggleSwitchDisableColor" Color="#888888"/>
+<SolidColorBrush x:Key="ToggleSwitchBorderBrush" Color="#303030"/>
+<SolidColorBrush x:Key="itemColor1" Color="#090909"/>
+<SolidColorBrush x:Key="itemColor2" Color="#111111"/>
+<SolidColorBrush x:Key="logo" Color="#FFFFFF"/>
 <ImageBrush x:Key="BackgroundImage" ImageSource="https://w.wallhaven.cc/full/we/wallhaven-wegrj6.jpg" Stretch="UniformToFill" Opacity="0.1"/>
 <x:String x:Key="SubText">#StandWithPalestine</x:String>
 </ResourceDictionary>
@@ -2897,9 +2897,10 @@ HorizontalAlignment="Left" VerticalAlignment="Center"/>
 <ItemsControl Name="AppsListView">
 <ItemsControl.ItemsPanel>
 <ItemsPanelTemplate>
-<WrapPanel IsItemsHost="True" Orientation="Horizontal"
+<WrapPanel IsItemsHost="True"
+Orientation="Horizontal"
 Margin="5"
-HorizontalAlignment="Stretch"/>
+HorizontalAlignment="Center"/>
 </ItemsPanelTemplate>
 </ItemsControl.ItemsPanel>
 <ItemsControl.ItemTemplate>
@@ -2910,7 +2911,7 @@ Width="280"
 Margin="5">
 <TextBlock Text="{Binding Content}"
 VerticalAlignment="Center"
-FontSize="14"
+FontSize="13"
 TextWrapping="Wrap"
 FontWeight="SemiBold"/>
 </CheckBox>
@@ -3001,7 +3002,7 @@ HorizontalAlignment="Stretch"/>
 ToolTip="{Binding Description}"
 Width="280"
 Margin="5">
-<TextBlock FontSize="14"
+<TextBlock FontSize="13"
 TextWrapping="Wrap"
 FontWeight="SemiBold">
 <Run Text="{Binding Content}"/>
@@ -3095,7 +3096,7 @@ Height="40"
 Margin="8"/>
 </Grid>
 <Grid Column="0">
-<TextBlock Name="statusbar" Text="{Binding Welcome}" Foreground="{DynamicResource PrimaryTextColor}" Padding="15" Width="Auto"
+<TextBlock Name="statusbar" Text="{Binding Welcome}" Foreground="{DynamicResource PrimaryTextColor}" Padding="10" Width="Auto"
 VerticalAlignment="Center"
 TextWrapping="Wrap"/>
 </Grid>
