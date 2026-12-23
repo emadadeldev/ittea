@@ -40,50 +40,65 @@ catch {
     Write-Host $psitem.Exception.Message
     break
 }
-
 # Generate Locales
 function Convert-Locales {
     param (
-        [string]$csvFolderPath = "locales", 
+        [string]$csvFolderPath = "locales",
         [string]$jsonOutputPath = "static/Database/locales.json"
     )
+
     Write-Host "[+] Converting locales CSV files..." -ForegroundColor Yellow
-    # Initialize an OrderedDictionary to store the "Controls" object
+
     $locales = @{
         "Controls" = [System.Collections.Specialized.OrderedDictionary]@{}
     }
-    # Get all CSV files in the specified folder and process each one
+
     Get-ChildItem -Path $csvFolderPath -Filter *.csv | ForEach-Object {
-        # Import the content of the current CSV file
+
         $csvData = Import-Csv -Path $_.FullName
-        # Extract the filename without the extension to use as the language key
-        $language = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
-        # If the language key doesn't already exist in the Controls object, add it
+
+        $language = $_.BaseName
+
+        # Convert language code for WPF Name only
+        $menuItemName = $language -replace '-', '_'
+
         if (-not $locales["Controls"].Contains($language)) {
-            $locales["Controls"][$language] = [System.Collections.Specialized.OrderedDictionary]@{}  # Use OrderedDictionary
+            $locales["Controls"].Add(
+                $language,
+                [System.Collections.Specialized.OrderedDictionary]@{}
+            )
         }
-        # Loop through each row of the CSV file and add the key-value pairs to the respective language section
+
         foreach ($row in $csvData) {
             $locales["Controls"][$language][$row.Key] = $row.Text
         }
+
+        # Generate MenuItem
+        Write-Output "<MenuItem Name=`"$menuItemName`" Tag=`"$language`" Header=`"$language`"/>"
     }
-    # Convert the hashtable to JSON format and save it to the specified output path
-    $jsonOutput = $locales | ConvertTo-Json -Compress
-    # Read existing JSON content if the file exists
 
-    $existingJsonOutput = if (Test-Path $jsonOutputPath) { Get-Content $jsonOutputPath -Raw } else { "" }
-    # Normalize both JSON outputs for comparison
+    $jsonOutput = $locales | ConvertTo-Json -Compress -Depth 100
 
-    $jsonOutputNormalized = $jsonOutput | ConvertFrom-Json | ConvertTo-Json
-    $existingJsonOutputNormalized = $existingJsonOutput | ConvertFrom-Json | ConvertTo-Json 
-    
-    # Write the JSON to the specified file only if it has changed
+    $existingJsonOutput = if (Test-Path $jsonOutputPath) {
+        Get-Content $jsonOutputPath -Raw
+    } else {
+        ""
+    }
+
+    $jsonOutputNormalized = $jsonOutput | ConvertFrom-Json | ConvertTo-Json -Depth 100
+
+    $existingJsonOutputNormalized = if ($existingJsonOutput) {
+        $existingJsonOutput | ConvertFrom-Json | ConvertTo-Json -Depth 100
+    } else {
+        ""
+    }
+
     if ($existingJsonOutputNormalized -ne $jsonOutputNormalized) {
         Set-Content -Path $jsonOutputPath -Value $jsonOutput -Encoding UTF8
         Write-Host "[+] locales.json file updated." -ForegroundColor Yellow
     }
     else {
-        Write-Host "[i] No changes detected in locales.json" 
+        Write-Host "[i] No changes detected in locales.json"
     }
 
     return $locales
@@ -502,52 +517,72 @@ function GenerateThemesSwitch {
 
     return $switchStatement
 }
+
 function GenerateLanguageSwitch {
 
-    # Define the path to the Themes directory
-    $ThemesDir = "locales"
+    # Define the path to the Languages directory
+    $LangDir = "locales"
 
-    # Get all theme files (assuming they are named like Light.xaml, Dark.xaml, etc.)
-    $ThemeFiles = Get-ChildItem -Path $ThemesDir -Filter *.csv
+    # Get all language files
+    $LangFiles = Get-ChildItem -Path $LangDir -Filter *.csv
 
-    # Add cases for each theme file
-    foreach ($file in $ThemeFiles) {
-        $themeName = $file.BaseName
+    # Add cases for each language file
+    foreach ($file in $LangFiles) {
+        $languageName = $file.BaseName
         $switchStatement += @"
-        
-                "$themeName" {"$themeName"}
+
+                "$languageName" {"$languageName"}
 "@
     }
 
-    # Close the switch statement (without extra braces)
+    # Close the switch statement
     $switchStatement += @"
+
 "@
 
     return $switchStatement
 }
+
 function GenerateLocalesKeys {
     param (
         [string]$localesPath = "locales"
     )
+
     Write-Host "[+] Generating Locales Keys..." -ForegroundColor Yellow
-    # Validate the path
+
     if (-Not (Test-Path $localesPath)) {
-        Write-Host "The specified path does not exist: $ThemesPath"
+        Write-Host "The specified path does not exist: $localesPath"
         return
     }
+
     $stringBuilder = New-Object System.Text.StringBuilder
+
     Get-ChildItem -Path $localesPath -Filter *.csv | ForEach-Object {
+
         $csvData = Import-Csv -Path $_.FullName
-        $language = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
+        $language = $_.BaseName
+        $menuItemName = $language -replace '-', '_'
+
+        $name = $language
+
         foreach ($row in $csvData) {
             if ($row.Key -eq 'name') {
                 $name = $row.Text
+                break
             }
         }
-        $null = $stringBuilder.AppendFormat("<MenuItem Name=`"{0}`" Header=`"{1}`"/>`n", "$language", "$name")
+
+        $null = $stringBuilder.AppendFormat(
+            '<MenuItem Name="{0}" Tag="{1}" Header="{2}"/>`n',
+            $menuItemName,
+            $language,
+            $name
+        )
     }
-    return $stringBuilder.ToString().TrimEnd("`n".ToCharArray())  # Remove the trailing newline
+
+    return $stringBuilder.ToString().TrimEnd("`n".ToCharArray())
 }
+
 function GenerateClickEventHandlers {
     Write-Host "[+] Generating Click Event Handlers..." -ForegroundColor Yellow
     try {
@@ -600,17 +635,18 @@ function GenerateClickEventHandlers {
 # Generate GenerateInvokeButtons
 function GenerateInvokeButtons {
     Write-Host "[+] Generating Invoke-Buttons..." -ForegroundColor Yellow
-    # Define file paths for the Invoke button template
+
     $FilePaths = @{
         "Invoke" = Join-Path -Path "scripts/Invoke" -ChildPath "Invoke-Button.ps1"
     }
+
     try {
-        # Read the content of the Invoke-Button.ps1 file
         $InvokeContent = Get-Content -Path $FilePaths["Invoke"] -Raw
+
         $menuItems = Get-ChildItem -Path "themes" -File | ForEach-Object {
-            # Get the filename without its extension
             $filename = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
             $Key = $filename -replace '[^\w]', ''
+
             @"
             "$Key" {
                 Set-Theme -Theme `$action
@@ -620,12 +656,13 @@ function GenerateInvokeButtons {
             }
 "@
         }
+
         $LanguageItems = Get-ChildItem -Path "locales" -File | ForEach-Object {
-            # Get the filename without its extension
             $filename = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
-            # Remove non-word characters to create a valid key
-            $Key = $filename -replace '[^\w]', ''
-            # Create a MenuItem block for each theme
+
+            # Replace hyphen with underscore
+            $Key = $filename -replace '-', '_'
+
             @"
             "$Key" {
                 Set-Language -lang "$Key"
@@ -635,18 +672,20 @@ function GenerateInvokeButtons {
             }
 "@
         }
+
         $menuItemsOutput = $menuItems -join "`n"
         $LanguageItemsItemsOutput = $LanguageItems -join "`n"
+
         $InvokeContent = $InvokeContent -replace '#{locales}', "$LanguageItemsItemsOutput"
         $InvokeContent = $InvokeContent -replace '#{themes}', "$menuItemsOutput"
+
         WriteToScript -Content $InvokeContent = $InvokeContent
     }
     catch {
-        Write-Host $_.Exception.Message 
+        Write-Host $_.Exception.Message
         break
     }
 }
-
 # Write script header
 function WriteHeader {
     WriteToScript -Content @"
