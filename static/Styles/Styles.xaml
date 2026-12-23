@@ -129,7 +129,7 @@
                             Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="5"
+                            CornerRadius="8"
                             Padding="{TemplateBinding Padding}">
 
                         <ContentPresenter
