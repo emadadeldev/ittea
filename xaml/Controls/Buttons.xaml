@@ -30,7 +30,7 @@
     </Grid>
 
     <Grid Column="0">
-        <TextBlock Name="statusbar" Text="{Binding Welcome}" Foreground="{DynamicResource PrimaryTextColor}" Padding="15" Width="Auto" 
+        <TextBlock Name="statusbar" Text="{Binding Welcome}" Foreground="{DynamicResource PrimaryTextColor}" Padding="10" Width="Auto" 
         VerticalAlignment="Center"
         TextWrapping="Wrap"/>
     </Grid>
