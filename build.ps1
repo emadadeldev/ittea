@@ -661,7 +661,7 @@ function GenerateInvokeButtons {
             $filename = [System.IO.Path]::GetFileNameWithoutExtension($_.Name)
 
             # Replace hyphen with underscore
-            $Key = $filename -replace '-', '_'
+            $Key = $filename
 
             @"
             "$Key" {

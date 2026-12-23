@@ -11,7 +11,12 @@ $MainXaml.SelectNodes("//*[@Name]") | ForEach-Object {
 
         switch ($type) {
             "Button" { $element.Add_Click({ Invoke-Button $this.Name $this.Content }) }
-            "MenuItem" { $element.Add_Click({ Invoke-Button $this.Name -Content $this.Header }) }
+            "MenuItem" {
+                $element.Add_Click({
+                    $key = if ($this.Tag) { $this.Tag } else { $this.Name }
+                    Invoke-Button $key -Content $this.Header
+                })
+            }
             "TextBox" { $element.Add_TextChanged({ Invoke-Button $this.Name $this.Text }) }
             "TextBlock" { $element.Add_MouseLeftButtonDown({ Invoke-Button $this.Name $this.Text }) }
             "ComboBox" { $element.add_SelectionChanged({ Invoke-Button $this.Name $this.SelectedItem.Content }) }
