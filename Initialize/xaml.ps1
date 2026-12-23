@@ -109,7 +109,7 @@ try {
     # Get current os theme
     $appsTheme = Get-ItemPropertyValue -Path "HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Themes\Personalize" -Name "AppsUseLightTheme"
     $fullCulture = Get-ItemPropertyValue -Path "HKCU:\Control Panel\International" -Name "LocaleName"
-    $shortCulture = $fullCulture.Split('-')[0]
+    $shortCulture = $fullCulture
     # Ensure registry key exists and set defaults if necessary
     if (-not (Test-Path $itt.registryPath)) {
         New-Item -Path $itt.registryPath -Force | Out-Null
@@ -210,6 +210,11 @@ try {
         # fallbak to en lang
         $itt["window"].DataContext = $itt.database.locales.Controls.en
     }
+
+    # debug start
+        Write-Host "`nLanguage set to: $Locales" -ForegroundColor Green
+    # debug end
+    
     #===========================================================================
     #endregion Set Language based on culture
     #===========================================================================
